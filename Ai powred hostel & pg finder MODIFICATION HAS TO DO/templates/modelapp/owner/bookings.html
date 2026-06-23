@@ -1,0 +1,150 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Bookings - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Booking Management{% endblock %}
+{% block page_subtitle %}View and manage all bookings for your properties{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- ================= STATISTICS ================= -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value">{{ total_bookings }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-label">Confirmed</div>
+                <div class="stat-value">{{ completed_bookings }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-label">Pending</div>
+                <div class="stat-value">{{ pending_bookings }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-percent"></i></div>
+                <div class="stat-label">Confirmation Rate</div>
+
+                <!-- ✅ FIXED (no mul/div) -->
+                <div class="stat-value">
+                    {% if total_bookings > 0 %}
+                        {{ completed_bookings|floatformat:0 }} / {{ total_bookings }}
+                    {% else %}
+                        0%
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TABLE ================= -->
+    {% if bookings %}
+        <div class="stat-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Tenant</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+
+                            <!-- Property -->
+                            <td>
+                                <strong>{{ booking.property.name }}</strong><br>
+                                <small class="text-muted">
+                                    {{ booking.property.city }}, {{ booking.property.area }}
+                                </small>
+                            </td>
+
+                            <!-- User -->
+                            <td>
+                                {{ booking.user.get_full_name|default:booking.user.username }}<br>
+                                <small class="text-muted">{{ booking.user.email }}</small>
+                            </td>
+
+                            <!-- Amount -->
+                            <td>
+                                <strong style="color:#667eea;">₹{{ booking.total_amount }}</strong><br>
+                                <small>Paid: ₹{{ booking.amount_paid }}</small>
+                            </td>
+
+                            <!-- Payment -->
+                            <td>
+                                {% if booking.payment_status == 'Paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                {% elif booking.payment_status == 'Partial' %}
+                                    <span class="badge bg-warning">Partial</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Booking Status -->
+                            <td>
+                                {% if booking.booking_status == 'Confirmed' %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Date -->
+                            <td>
+                                {{ booking.created_at|date:"M d, Y" }}<br>
+                                <small>{{ booking.created_at|time:"H:i" }}</small>
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                {% if booking.booking_status == 'Pending' %}
+                                    <form action="{% url 'modelapp:approve_booking' booking.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-success">
+                                            Approve
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="stat-card text-center p-5">
+            <h4>No Bookings Yet</h4>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

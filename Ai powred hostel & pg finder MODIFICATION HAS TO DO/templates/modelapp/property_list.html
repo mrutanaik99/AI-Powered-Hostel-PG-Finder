@@ -1,0 +1,899 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .listing-page {
+        padding-top: 24px;
+        padding-bottom: 40px;
+    }
+
+    .listing-hero {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 28px;
+        padding: 30px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .listing-hero::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 170px;
+        height: 170px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+    }
+
+    .listing-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -50px;
+        left: -50px;
+        width: 210px;
+        height: 210px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+    }
+
+    .listing-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .listing-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .listing-title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .listing-text {
+        color: #64748b;
+        font-size: 0.96rem;
+        margin-bottom: 0;
+        max-width: 720px;
+    }
+
+    .filter-box {
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 22px;
+        padding: 20px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+        border: 1px solid #eef2f7;
+        margin-bottom: 20px;
+    }
+
+    .filter-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .filter-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0;
+    }
+
+    .sort-select {
+        height: 46px;
+        border-radius: 14px;
+        border: 1px solid #dbe2ea;
+        box-shadow: none !important;
+        min-width: 180px;
+    }
+
+    .filter-input,
+    .filter-select {
+        height: 50px;
+        border-radius: 14px;
+        border: 1px solid #dbe2ea;
+        box-shadow: none !important;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus,
+    .sort-select:focus {
+        border-color: #0d6efd;
+    }
+
+    .filter-check-wrap {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #334155;
+    }
+
+    .filter-btn {
+        height: 50px;
+        border-radius: 14px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        border: none;
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .sort-action-wrap {
+        margin-bottom: 16px;
+        text-align: center;
+    }
+
+    .sort-action-btn {
+        border: none;
+        background: linear-gradient(135deg, #111827, #4f46e5);
+        color: white;
+        padding: 12px 22px;
+        border-radius: 999px;
+        font-weight: 800;
+        box-shadow: 0 10px 24px rgba(79, 70, 229, 0.22);
+        transition: 0.3s ease;
+        margin: 4px;
+    }
+
+    .sort-action-btn:hover {
+        transform: translateY(-2px) scale(1.01);
+    }
+
+    .results-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .results-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0;
+    }
+
+    .results-count {
+        color: #64748b;
+        font-size: 13px;
+        background: #f8fafc;
+        padding: 8px 14px;
+        border-radius: 50px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .property-card-modern {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07);
+        transition: 0.35s;
+        height: 100%;
+        border: 1px solid #eef2f7;
+    }
+
+    .property-card-modern:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 22px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    .highlight-card {
+        border: 2px solid #4f46e5 !important;
+        box-shadow: 0 0 22px rgba(79, 70, 229, 0.32) !important;
+        transform: scale(1.02);
+    }
+
+    .property-image-wrap {
+        position: relative;
+        height: 220px;
+        overflow: hidden;
+    }
+
+    .property-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.45s;
+    }
+
+    .property-card-modern:hover .property-image {
+        transform: scale(1.08);
+    }
+
+    .price-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        padding: 8px 14px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 10px 20px rgba(13, 110, 253, 0.25);
+        z-index: 2;
+    }
+
+    .top-badge {
+        position: absolute;
+        top: 54px;
+        left: 14px;
+        background: #4f46e5;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        z-index: 3;
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .wishlist-btn {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.95);
+        color: #64748b;
+        font-size: 18px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.10);
+        transition: all 0.3s ease;
+        z-index: 2;
+    }
+
+    .wishlist-btn:hover {
+        transform: scale(1.08);
+    }
+
+    .wishlist-btn.active {
+        background: #ffe5e5;
+        color: #e11d48;
+    }
+
+    .property-content {
+        padding: 20px;
+    }
+
+    .property-name {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .property-location {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .property-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .meta-pill {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 7px 12px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .property-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .rating-box {
+        color: #f59e0b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .sub-info {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .view-btn {
+        border-radius: 50px;
+        padding: 10px 18px;
+        font-weight: 700;
+    }
+
+    .compare-btn {
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+    .empty-box {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 24px;
+        padding: 40px 20px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+    }
+
+    .empty-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #eff6ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin: 0 auto 16px;
+    }
+
+    .compare-panel {
+        display: none;
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        background: white;
+        box-shadow: 0 -10px 35px rgba(0,0,0,0.18);
+        padding: 22px;
+        z-index: 9999;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .compare-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 16px;
+        height: 100%;
+    }
+
+    .winner-box {
+        background: #ecfdf5;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 16px;
+        padding: 14px;
+        text-align: center;
+        font-weight: 800;
+    }
+
+    @media (max-width: 767px) {
+        .listing-title {
+            font-size: 1.5rem;
+        }
+
+        .listing-hero {
+            padding: 22px 16px;
+        }
+
+        .filter-box {
+            padding: 16px;
+        }
+
+        .property-image-wrap {
+            height: 205px;
+        }
+
+        .filter-head {
+            align-items: stretch;
+        }
+
+        .sort-select {
+            width: 100%;
+        }
+
+        .sort-action-btn {
+            width: 100%;
+            margin: 6px 0;
+        }
+    }
+</style>
+
+<div class="container listing-page">
+
+    <div class="listing-hero">
+        <div class="listing-hero-content">
+            <span class="listing-badge">
+                <i class="bi bi-house-heart me-2"></i>Hostel & PG Results
+            </span>
+
+            <h1 class="listing-title">Find Your Ideal Hostel & PG</h1>
+
+            <p class="listing-text">
+                First choose a city, then choose an area for more exact local results.
+            </p>
+        </div>
+    </div>
+
+    <div class="filter-box">
+        <div class="filter-head">
+            <h5 class="filter-title">
+                <i class="bi bi-funnel me-2"></i>Filter Properties
+            </h5>
+
+            <select class="form-select sort-select" onchange="sortProperties(this.value)">
+                <option value="">Sort Properties</option>
+                <option value="budget">Lowest Budget</option>
+                <option value="safe">Safest First</option>
+                <option value="student">Closest to College</option>
+            </select>
+        </div>
+
+        <form method="GET" id="propertyFilterForm" class="row g-3">
+
+            <div class="col-lg-3 col-md-6">
+                <select name="city" id="citySelect" class="form-select filter-select">
+                    <option value="">Select City</option>
+                    {% for city in cities %}
+                        <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>
+                            {{ city }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <select name="area" id="areaSelect" class="form-select filter-select">
+                    <option value="">Select Area</option>
+                </select>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <input type="number"
+                       name="price"
+                       class="form-control filter-input"
+                       placeholder="Enter max price"
+                       value="{{ selected_price }}">
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <input type="text"
+                       name="search"
+                       class="form-control filter-input"
+                       placeholder="Search PG / hostel name"
+                       value="{{ selected_search }}">
+            </div>
+
+            <div class="col-lg-1 col-md-4 col-6">
+                <label class="filter-check-wrap w-100">
+                    <input class="form-check-input me-2" type="checkbox" name="wifi" {% if selected_wifi %}checked{% endif %}>
+                    WiFi
+                </label>
+            </div>
+
+            <div class="col-lg-1 col-md-4 col-6">
+                <label class="filter-check-wrap w-100">
+                    <input class="form-check-input me-2" type="checkbox" name="food" {% if selected_food %}checked{% endif %}>
+                    Food
+                </label>
+            </div>
+
+            <div class="col-lg-1 col-md-4 col-6">
+                <label class="filter-check-wrap w-100">
+                    <input class="form-check-input me-2" type="checkbox" name="ac" {% if selected_ac %}checked{% endif %}>
+                    AC
+                </label>
+            </div>
+
+            <div class="col-lg-3 col-md-6 d-grid">
+                <button type="submit" class="btn btn-primary filter-btn">
+                    <i class="bi bi-search me-1"></i> Search
+                </button>
+            </div>
+
+            <div class="col-lg-3 col-md-6 d-grid">
+                <a href="{% url 'modelapp:property_list' %}" class="btn btn-outline-secondary filter-btn d-flex align-items-center justify-content-center">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="sort-action-wrap">
+        <button class="sort-action-btn" type="button" onclick="sortProperties('budget')">
+            💰 Budget First
+        </button>
+
+        <button class="sort-action-btn" type="button" onclick="sortProperties('safe')">
+            🛡️ Safest First
+        </button>
+
+        <button class="sort-action-btn" type="button" onclick="sortProperties('student')">
+            🎓 Best for Students
+        </button>
+    </div>
+
+    <div class="results-topbar">
+        <h3 class="results-title">
+            {% if selected_city and selected_area %}
+                {{ selected_area }}, {{ selected_city }} Properties
+            {% elif selected_city %}
+                {{ selected_city }} Properties
+            {% else %}
+                Available Properties
+            {% endif %}
+        </h3>
+
+        <div class="results-count">
+            Total Results:
+            <strong>
+                {% if properties %}
+                    {{ properties|length }}
+                {% else %}
+                    0
+                {% endif %}
+            </strong>
+        </div>
+    </div>
+
+    <div class="row g-4" id="propertyGrid">
+        {% for p in properties %}
+        <div class="col-md-6 col-lg-4 property-col">
+            <div class="property-card-modern"
+                 data-price="{{ p.price }}"
+                 data-safety="{{ p.safety_score|default:0 }}"
+                 data-student="{% if p.nearby_college and p.nearby_college <= 2 %}1{% else %}0{% endif %}">
+
+                <div class="property-image-wrap">
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}" class="property-image" alt="{{ p.name }}">
+                    {% elif p.images.first %}
+                        <img src="{{ p.images.first.image.url }}" class="property-image" alt="{{ p.name }}">
+                    {% else %}
+                        <img src="https://static.wixstatic.com/media/889c9d_82197d4cfe7f4c60a04f02981823c3dc~mv2.jpg" class="property-image" alt="Property Image">
+                    {% endif %}
+
+                    <span class="price-badge">₹{{ p.price }}/month</span>
+
+                    <button class="wishlist-btn {% if p.id in wishlist_ids %}active{% endif %}"
+                            type="button"
+                            onclick="toggleWishlist(this, {{ p.id }})">
+                        <i class="bi {% if p.id in wishlist_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                    </button>
+                </div>
+
+                <div class="property-content">
+
+                    <h5 class="property-name">{{ p.name }}</h5>
+
+                    <div class="property-location">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        {{ p.location }}
+                        {% if p.area %} , {{ p.area }}{% endif %}
+                        {% if p.city %} , {{ p.city }}{% endif %}
+                    </div>
+
+                    <div class="property-meta">
+                        {% if p.wifi %}<span class="meta-pill">WiFi</span>{% endif %}
+                        {% if p.food %}<span class="meta-pill">Food</span>{% endif %}
+                        {% if p.ac %}<span class="meta-pill">AC</span>{% endif %}
+                        {% if p.area %}<span class="meta-pill">{{ p.area }}</span>{% endif %}
+                    </div>
+
+                    <div class="property-footer">
+                        <div>
+                            <div class="rating-box">⭐ {{ p.get_average_rating }}/5</div>
+                            <div class="sub-info">Comfortable stay option</div>
+                        </div>
+
+                        <a href="{% url 'modelapp:property_detail' p.id %}" class="btn btn-outline-primary view-btn">
+                            View Details
+                        </a>
+                    </div>
+
+                    <button class="btn btn-dark btn-sm mt-3 w-100 compare-btn"
+                            type="button"
+                            onclick="addToCompare({{ p.id }}, '{{ p.name|escapejs }}', {{ p.price }}, {{ p.safety_score|default:0 }}, {{ p.nearby_college|default:10 }})">
+                        ⚖️ Compare
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-box">
+                <div class="empty-icon">
+                    <i class="bi bi-house-door"></i>
+                </div>
+
+                <h4 class="fw-bold mb-2">No Properties Found</h4>
+
+                <p class="text-muted mb-0">
+                    Try changing your filters or search another city/area.
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div id="comparePanel" class="compare-panel">
+    <h5 class="fw-bold mb-3">Property Comparison</h5>
+    <div id="compareContent" class="row g-3"></div>
+
+    <div class="text-end mt-3">
+        <button class="btn btn-danger" type="button" onclick="closeCompare()">Close</button>
+    </div>
+</div>
+
+{{ city_areas|json_script:"cityAreasData" }}
+
+<script>
+    let compareList = [];
+
+    const cityAreas = JSON.parse(document.getElementById("cityAreasData").textContent);
+    const citySelect = document.getElementById("citySelect");
+    const areaSelect = document.getElementById("areaSelect");
+    const filterForm = document.getElementById("propertyFilterForm");
+    const selectedArea = "{{ selected_area|default:''|escapejs }}";
+
+    function loadAreas(city, selected = "") {
+        areaSelect.innerHTML = '<option value="">Select Area</option>';
+
+        if (!city || !cityAreas[city]) {
+            areaSelect.disabled = true;
+            return;
+        }
+
+        areaSelect.disabled = false;
+
+        cityAreas[city].forEach(area => {
+            const option = document.createElement("option");
+            option.value = area;
+            option.textContent = area;
+
+            if (area === selected) {
+                option.selected = true;
+            }
+
+            areaSelect.appendChild(option);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (citySelect.value) {
+            loadAreas(citySelect.value, selectedArea);
+        } else {
+            areaSelect.disabled = true;
+        }
+    });
+
+    citySelect.addEventListener("change", function () {
+        loadAreas(this.value, "");
+        areaSelect.value = "";
+        filterForm.submit();
+    });
+
+    areaSelect.addEventListener("change", function () {
+        filterForm.submit();
+    });
+
+    function toggleWishlist(button, propertyId) {
+        const icon = button.querySelector("i");
+
+        fetch(`/wishlist/${propertyId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "added") {
+                    button.classList.add("active");
+                    icon.classList.remove("bi-heart");
+                    icon.classList.add("bi-heart-fill");
+                } else if (data.status === "removed") {
+                    button.classList.remove("active");
+                    icon.classList.remove("bi-heart-fill");
+                    icon.classList.add("bi-heart");
+                }
+            })
+            .catch(() => {
+                alert("Wishlist action failed");
+            });
+    }
+
+    function clearHighlights() {
+        const cards = document.querySelectorAll(".property-card-modern");
+
+        cards.forEach(card => {
+            card.classList.remove("highlight-card");
+
+            const badge = card.querySelector(".top-badge");
+            if (badge) {
+                badge.remove();
+            }
+        });
+    }
+
+    function addTopBadge(card, text) {
+        const wrap = card.querySelector(".property-image-wrap");
+
+        if (!wrap) return;
+
+        const badge = document.createElement("div");
+        badge.className = "top-badge";
+        badge.innerText = text;
+        wrap.appendChild(badge);
+    }
+
+    function sortProperties(type) {
+        const grid = document.getElementById("propertyGrid");
+        const cols = Array.from(grid.querySelectorAll(".property-col"));
+
+        clearHighlights();
+
+        if (type === "budget") {
+            cols.sort((a, b) => {
+                const aPrice = Number(a.querySelector(".property-card-modern").dataset.price || 0);
+                const bPrice = Number(b.querySelector(".property-card-modern").dataset.price || 0);
+                return aPrice - bPrice;
+            });
+        }
+
+        if (type === "safe") {
+            cols.sort((a, b) => {
+                const aSafety = Number(a.querySelector(".property-card-modern").dataset.safety || 0);
+                const bSafety = Number(b.querySelector(".property-card-modern").dataset.safety || 0);
+                return bSafety - aSafety;
+            });
+        }
+
+        if (type === "student") {
+            cols.sort((a, b) => {
+                const aStudent = Number(a.querySelector(".property-card-modern").dataset.student || 0);
+                const bStudent = Number(b.querySelector(".property-card-modern").dataset.student || 0);
+                return bStudent - aStudent;
+            });
+        }
+
+        cols.forEach(col => grid.appendChild(col));
+        applyTopBadges(type);
+    }
+
+    function applyTopBadges(type) {
+        const cards = document.querySelectorAll(".property-card-modern");
+
+        const labels = {
+            budget: ["💰 Lowest Price", "💸 Best Value", "📉 Low Cost"],
+            safe: ["🛡️ Safest", "🔒 Secure Choice", "✔️ Good Safety"],
+            student: ["🎓 Best for Students", "🏫 College Friendly", "📍 Convenient"]
+        };
+
+        const selected = labels[type];
+
+        if (!selected) return;
+
+        for (let i = 0; i < 3; i++) {
+            if (cards[i]) {
+                cards[i].classList.add("highlight-card");
+                addTopBadge(cards[i], selected[i]);
+            }
+        }
+
+        if (cards[0]) {
+            cards[0].scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+    }
+
+    function addToCompare(id, name, price, safety, college) {
+        if (compareList.find(item => item.id === id)) {
+            return;
+        }
+
+        if (compareList.length >= 2) {
+            alert("You can compare only 2 properties");
+            return;
+        }
+
+        compareList.push({
+            id,
+            name,
+            price,
+            safety,
+            college
+        });
+
+        if (compareList.length === 2) {
+            showCompare();
+        }
+    }
+
+    function showCompare() {
+        const panel = document.getElementById("comparePanel");
+        const content = document.getElementById("compareContent");
+
+        const p1 = compareList[0];
+        const p2 = compareList[1];
+
+        let winner = p1;
+
+        if (p2.price < p1.price) {
+            winner = p2;
+        }
+
+        if (p2.safety > p1.safety) {
+            winner = p2;
+        }
+
+        content.innerHTML = `
+            <div class="col-md-6">
+                <div class="compare-card">
+                    <h5 class="fw-bold mb-3">${p1.name}</h5>
+                    <p class="mb-2">💰 Price: ₹${p1.price}/month</p>
+                    <p class="mb-2">🛡️ Safety Score: ${p1.safety}</p>
+                    <p class="mb-0">🎓 College Distance: ${p1.college} km</p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="compare-card">
+                    <h5 class="fw-bold mb-3">${p2.name}</h5>
+                    <p class="mb-2">💰 Price: ₹${p2.price}/month</p>
+                    <p class="mb-2">🛡️ Safety Score: ${p2.safety}</p>
+                    <p class="mb-0">🎓 College Distance: ${p2.college} km</p>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="winner-box">
+                    🏆 Better Choice: ${winner.name}
+                </div>
+            </div>
+        `;
+
+        panel.style.display = "block";
+    }
+
+    function closeCompare() {
+        document.getElementById("comparePanel").style.display = "none";
+        compareList = [];
+    }
+</script>
+
+{% endblock %}

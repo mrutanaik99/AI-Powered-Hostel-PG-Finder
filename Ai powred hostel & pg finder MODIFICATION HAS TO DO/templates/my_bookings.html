@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">My Bookings</h2>
+
+    {% if bookings %}
+        <div class="row">
+            {% for booking in bookings %}
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100">
+                        <div class="card-body">
+                            <h4 class="card-title">{{ booking.property.name }}</h4>
+                            <p class="mb-2"><strong>Location:</strong> {{ booking.property.location }}</p>
+                            <p class="mb-2"><strong>Price:</strong> ₹{{ booking.property.price }}</p>
+                            <p class="mb-2">
+                                <strong>Status:</strong>
+                                <span class="badge bg-primary">{{ booking.status }}</span>
+                            </p>
+                            <p class="mb-0"><strong>Booked On:</strong> {{ booking.booking_date }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info rounded-4">
+            You have no bookings yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,774 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+
+.payment-page{
+    min-height:100vh;
+    padding:35px 0;
+    background:linear-gradient(135deg,#eef2ff,#f8fafc,#ecfeff);
+}
+
+.payment-card{
+    background:#fff;
+    border-radius:22px;
+    padding:24px;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    border:1px solid rgba(15,23,42,.08);
+    transition:.3s ease;
+    height:100%;
+}
+
+.payment-card:hover{
+    transform:translateY(-3px);
+}
+
+.payment-title{
+    font-weight:900;
+    margin-bottom:18px;
+    color:#0f172a;
+}
+
+.property-name{
+    font-size:1.3rem;
+    font-weight:900;
+    color:#0f172a;
+}
+
+.property-location{
+    color:#64748b;
+    margin-bottom:18px;
+}
+
+.input-box{
+    margin-bottom:16px;
+}
+
+.input-box label{
+    display:block;
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:8px;
+    color:#334155;
+}
+
+.input-box input{
+    width:100%;
+    border:1px solid #cbd5e1;
+    border-radius:12px;
+    padding:12px;
+    background:#f8fafc;
+}
+
+.summary-box{
+    background:#f8fafc;
+    border-radius:16px;
+    padding:10px 14px;
+    border:1px solid #e2e8f0;
+}
+
+.summary-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid #e2e8f0;
+    font-size:14px;
+    color:#334155;
+}
+
+.summary-row:last-child{
+    border-bottom:none;
+}
+
+.total-row{
+    font-size:16px;
+    font-weight:900;
+    color:#4f46e5;
+}
+
+.remaining-row{
+    color:#dc2626;
+    font-weight:800;
+}
+
+.installment-row{
+    color:#16a34a;
+    font-weight:800;
+}
+
+.meal-row{
+    color:#7c3aed;
+    font-weight:800;
+}
+
+.installment-box{
+    margin-top:18px;
+    background:linear-gradient(135deg,#eef2ff,#f5f3ff);
+    border:1px solid #c7d2fe;
+    border-radius:18px;
+    padding:18px;
+}
+
+.installment-title{
+    font-weight:900;
+    color:#4f46e5;
+    margin-bottom:12px;
+}
+
+.qr-box{
+    width:260px;
+    height:260px;
+    margin:auto;
+    border-radius:20px;
+    overflow:hidden;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    padding:10px;
+}
+
+.upi-text{
+    margin-top:15px;
+    font-weight:900;
+    font-size:16px;
+}
+
+.upi-id-box{
+    border:1px solid #cbd5e1;
+    border-radius:12px;
+    padding:12px;
+    margin-top:12px;
+    background:#f8fafc;
+    font-weight:800;
+    color:#0f172a;
+}
+
+.btn-copy{
+    width:100%;
+    margin-top:12px;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#eef2ff;
+    color:#4338ca;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.btn-copy:hover{
+    background:#e0e7ff;
+}
+
+.btn-pay{
+    width:100%;
+    margin-top:12px;
+    padding:13px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:#fff;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.btn-pay:hover{
+    transform:translateY(-2px);
+}
+
+.payment-options{
+    margin-top:18px;
+}
+
+.payment-option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:13px;
+    border-radius:12px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    margin-bottom:10px;
+    cursor:pointer;
+}
+
+.payment-option:hover{
+    background:#eef2ff;
+}
+
+.alert-soft{
+    margin-top:18px;
+    background:#eef2ff;
+    border-radius:12px;
+    padding:12px;
+    color:#4338ca;
+    font-weight:700;
+    font-size:13px;
+}
+
+@media(max-width:767px){
+
+    .payment-card{
+        padding:18px;
+    }
+
+    .qr-box{
+        width:200px;
+        height:200px;
+    }
+}
+
+</style>
+
+<div class="payment-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-10">
+
+                <div class="row g-4">
+
+                    <!-- LEFT SIDE -->
+                    <div class="col-md-6">
+
+                        <div class="payment-card">
+
+                            <h4 class="payment-title">
+                                📄 Booking Summary
+                            </h4>
+
+                            <div class="property-name">
+                                {{ property.name }}
+                            </div>
+
+                            <div class="property-location">
+                                📍 {{ property.location }}
+                            </div>
+
+                            <div class="input-box">
+
+                                <label>
+                                    👥 Number of Persons
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="personCount"
+                                    value="1"
+                                    min="1"
+                                    oninput="calculatePayment()"
+                                >
+
+                            </div>
+
+                            <div class="summary-box">
+
+                                <div class="summary-row">
+                                    <span>Monthly Rent</span>
+                                    <span>₹{{ property.price }}</span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Duration</span>
+                                    <span>{{ duration }} month(s)</span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Room Rent Total</span>
+                                    <span>
+                                        ₹<span id="roomRentTotal">
+                                            {{ room_rent_total }}
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Selected Meal</span>
+                                    <span>{{ meal_plan }}</span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Meal Charges</span>
+                                    <span>
+                                        ₹<span id="mealCost">
+                                            {{ meal_cost }}
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row meal-row">
+                                    <span>Meal Cost Per Person</span>
+                                    <span>
+                                        ₹<span id="mealPerPersonAmount">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Deposit</span>
+                                    <span>
+                                        ₹<span id="depositAmount">
+                                            {{ deposit_amount }}
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Installation</span>
+                                    <span>
+                                        ₹<span id="installationFee">
+                                            {{ installation_fee }}
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Total Persons</span>
+                                    <span id="showPersons">1</span>
+                                </div>
+
+                                <div class="summary-row meal-row">
+                                    <span>Per Person Amount</span>
+                                    <span>
+                                        ₹<span id="perPersonAmount">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row total-row">
+                                    <span>Total Payable</span>
+                                    <span>
+                                        ₹<span id="finalTotal">
+                                            {{ total }}
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row remaining-row">
+                                    <span>Remaining Amount</span>
+                                    <span>
+                                        ₹<span id="summaryRemainingAmount">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row installment-row">
+                                    <span>1st Installment</span>
+                                    <span>
+                                        ₹<span id="summaryFirstInstallment">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row installment-row">
+                                    <span>2nd Installment</span>
+                                    <span>
+                                        ₹<span id="summarySecondInstallment">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div class="installment-box">
+
+                                <div class="installment-title">
+                                    💳 Installment Plan
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Total Payable</span>
+                                    <span>
+                                        ₹<span id="installmentTotal">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Deposit Paid Now</span>
+                                    <span>
+                                        ₹<span id="installmentDeposit">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row remaining-row">
+                                    <span>Remaining Amount</span>
+                                    <span>
+                                        ₹<span id="remainingAmount">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row installment-row">
+                                    <span>1st Installment</span>
+                                    <span>
+                                        ₹<span id="firstInstallment">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="summary-row installment-row">
+                                    <span>2nd Installment</span>
+                                    <span>
+                                        ₹<span id="secondInstallment">
+                                            0
+                                        </span>
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div class="alert-soft">
+                                Booking will be confirmed after admin verifies payment.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT SIDE -->
+                    <div class="col-md-6">
+
+                        <div class="payment-card text-center">
+
+                            <h4 class="payment-title">
+                                📱 UPI Payment
+                            </h4>
+
+                            <div class="qr-box">
+
+                                <img
+                                    src="{% static 'images/my_qr.jpg' %}"
+                                    style="width:100%;height:100%;object-fit:contain;"
+                                >
+
+                            </div>
+
+                            <div class="upi-text">
+                                Scan & Pay using UPI
+                            </div>
+
+                            <div class="upi-id-box" id="upiId">
+                                sakshisambhaji740@okicici
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn-copy"
+                                onclick="copyUpi()"
+                            >
+                                📋 Copy UPI ID
+                            </button>
+
+                            <form method="POST">
+
+                                {% csrf_token %}
+
+                                <input
+                                    type="hidden"
+                                    name="selected_amount"
+                                    id="selectedAmount"
+                                    value="{{ total }}"
+                                >
+
+                                <div class="payment-options">
+
+                                    <label class="payment-option">
+
+                                        <input
+                                            type="radio"
+                                            name="payment_option"
+                                            value="full"
+                                            checked
+                                            onchange="updateSelectedAmount()"
+                                        >
+
+                                        <div>
+                                            <strong>
+                                                Pay Full Amount
+                                            </strong>
+                                        </div>
+
+                                    </label>
+
+                                    <label class="payment-option">
+
+                                        <input
+                                            type="radio"
+                                            name="payment_option"
+                                            value="deposit"
+                                            onchange="updateSelectedAmount()"
+                                        >
+
+                                        <div>
+                                            <strong>
+                                                Pay Deposit Only
+                                            </strong>
+                                        </div>
+
+                                    </label>
+
+                                    <label class="payment-option">
+
+                                        <input
+                                            type="radio"
+                                            name="payment_option"
+                                            value="property"
+                                            onchange="updateSelectedAmount()"
+                                        >
+
+                                        <div>
+                                            <strong>
+                                                Pay at Property
+                                            </strong>
+                                        </div>
+
+                                    </label>
+
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="btn-pay"
+                                >
+                                    ✅ Confirm Payment
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function cleanNumber(value){
+
+    if(value === null || value === undefined){
+        return 0;
+    }
+
+    value = String(value).replace(/,/g,'');
+
+    let number = parseFloat(value);
+
+    if(isNaN(number)){
+        return 0;
+    }
+
+    return number;
+}
+
+function formatIndianCurrency(amount){
+
+    amount = cleanNumber(amount);
+
+    return amount.toLocaleString(
+        "en-IN",
+        {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }
+    );
+}
+
+function calculatePayment(){
+
+    const total =
+        cleanNumber("{{ total|default:'0' }}");
+
+    const mealCost =
+        cleanNumber("{{ meal_cost|default:'0' }}");
+
+    const deposit =
+        cleanNumber("{{ deposit_amount|default:'0' }}");
+
+    let persons =
+        parseInt(
+            document.getElementById(
+                "personCount"
+            ).value
+        );
+
+    if(isNaN(persons) || persons < 1){
+
+        persons = 1;
+
+        document.getElementById(
+            "personCount"
+        ).value = 1;
+    }
+
+    const mealPerPerson =
+        mealCost / persons;
+
+    const perPerson =
+        total / persons;
+
+    const remaining =
+        total - deposit;
+
+    const firstInstallment =
+        remaining / 2;
+
+    const secondInstallment =
+        remaining - firstInstallment;
+
+    document.getElementById(
+        "showPersons"
+    ).innerHTML = persons;
+
+    document.getElementById(
+        "mealPerPersonAmount"
+    ).innerHTML =
+        formatIndianCurrency(
+            mealPerPerson
+        );
+
+    document.getElementById(
+        "perPersonAmount"
+    ).innerHTML =
+        formatIndianCurrency(
+            perPerson
+        );
+
+    document.getElementById(
+        "summaryRemainingAmount"
+    ).innerHTML =
+        formatIndianCurrency(
+            remaining
+        );
+
+    document.getElementById(
+        "summaryFirstInstallment"
+    ).innerHTML =
+        formatIndianCurrency(
+            firstInstallment
+        );
+
+    document.getElementById(
+        "summarySecondInstallment"
+    ).innerHTML =
+        formatIndianCurrency(
+            secondInstallment
+        );
+
+    document.getElementById(
+        "installmentTotal"
+    ).innerHTML =
+        formatIndianCurrency(total);
+
+    document.getElementById(
+        "installmentDeposit"
+    ).innerHTML =
+        formatIndianCurrency(deposit);
+
+    document.getElementById(
+        "remainingAmount"
+    ).innerHTML =
+        formatIndianCurrency(
+            remaining
+        );
+
+    document.getElementById(
+        "firstInstallment"
+    ).innerHTML =
+        formatIndianCurrency(
+            firstInstallment
+        );
+
+    document.getElementById(
+        "secondInstallment"
+    ).innerHTML =
+        formatIndianCurrency(
+            secondInstallment
+        );
+
+    updateSelectedAmount();
+}
+
+function updateSelectedAmount(){
+
+    const total =
+        cleanNumber(
+            "{{ total|default:'0' }}"
+        );
+
+    const deposit =
+        cleanNumber(
+            "{{ deposit_amount|default:'0' }}"
+        );
+
+    const selected =
+        document.querySelector(
+            'input[name="payment_option"]:checked'
+        ).value;
+
+    if(selected === "full"){
+
+        document.getElementById(
+            "selectedAmount"
+        ).value = total;
+    }
+
+    else if(selected === "deposit"){
+
+        document.getElementById(
+            "selectedAmount"
+        ).value = deposit;
+    }
+
+    else{
+
+        document.getElementById(
+            "selectedAmount"
+        ).value = 0;
+    }
+}
+
+function copyUpi(){
+
+    const upi =
+        document.getElementById(
+            "upiId"
+        ).innerText;
+
+    navigator.clipboard.writeText(upi);
+
+    alert("UPI ID Copied Successfully!");
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function(){
+
+        calculatePayment();
+    }
+);
+
+</script>
+
+{% endblock %}

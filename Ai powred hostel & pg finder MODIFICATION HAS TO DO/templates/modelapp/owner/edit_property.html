@@ -1,0 +1,66 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Edit Property - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Edit Property{% endblock %}
+{% block page_subtitle %}Update property details and information{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="stat-card">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <h5 class="mb-3" style="color: #333;">
+                        <i class="fas fa-edit"></i> Property Details
+                    </h5>
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {% if field.widget.input_type == 'checkbox' %}
+                                <div class="form-check" style="padding: 10px; background: #f8f9fa; border-radius: 8px;">
+                                    {{ field }}
+                                    <label class="form-check-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                </div>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="alert alert-danger mt-2">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <a href="{% url 'modelapp:owner_properties' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="stat-card" style="position: sticky; top: 20px;">
+                <h6 style="color: #333; margin-bottom: 15px;">Current Images</h6>
+                {% for image in images %}
+                    <div class="mb-2" style="position: relative;">
+                        <img src="{{ image.image.url }}" alt="Property" style="width: 100%; border-radius: 6px; margin-bottom: 8px;">
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No images uploaded yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

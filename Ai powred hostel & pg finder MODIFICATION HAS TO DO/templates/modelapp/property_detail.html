@@ -1,0 +1,1623 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+
+:root{
+  --ink:#0f172a;
+  --ink-2:#475569;
+  --ink-3:#94a3b8;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --surface-3:#f1f5f9;
+  --border:rgba(15,23,42,0.08);
+  --border-2:rgba(15,23,42,0.14);
+  --accent:#4f46e5;
+  --accent-2:#7c3aed;
+  --accent-light:#eef2ff;
+  --green:#16a34a;
+  --green-light:#dcfce7;
+  --danger:#e11d48;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:18px;
+  --shadow-sm:0 1px 3px rgba(15,23,42,0.06),0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md:0 4px 16px rgba(15,23,42,0.08);
+  --shadow-lg:0 12px 40px rgba(15,23,42,0.12);
+}
+
+*{
+  box-sizing:border-box;
+}
+
+.dp{
+  font-family:'DM Sans',sans-serif;
+  background:#f1f5f9;
+  min-height:100vh;
+  padding:14px 0 32px;
+  color:var(--ink);
+  animation:pageFade .7s ease;
+}
+
+@keyframes pageFade{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.breadcrumb{
+  font-size:12px;
+  color:var(--ink-3);
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.breadcrumb a{
+  color:var(--ink-3);
+  text-decoration:none;
+}
+
+.breadcrumb a:hover{
+  color:var(--accent);
+}
+
+.breadcrumb span{
+  color:var(--ink-2);
+  font-weight:500;
+}
+
+.hero{
+  background:linear-gradient(120deg,#4f46e5 0%,#6d28d9 60%,#0ea5e9 100%);
+  border-radius:var(--radius-lg);
+  padding:18px 22px;
+  margin-bottom:14px;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  position:relative;
+  overflow:hidden;
+  animation:heroSlide .7s ease;
+}
+
+@keyframes heroSlide{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.hero::before{
+  content:'';
+  position:absolute;
+  right:-40px;
+  top:-40px;
+  width:170px;
+  height:170px;
+  background:rgba(255,255,255,0.08);
+  border-radius:50%;
+}
+
+.hero-left{
+  position:relative;
+  z-index:2;
+}
+
+.hero-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:rgba(255,255,255,0.15);
+  border-radius:20px;
+  padding:4px 11px;
+  font-size:11px;
+  font-weight:600;
+  margin-bottom:6px;
+  backdrop-filter:blur(8px);
+}
+
+.hero h1{
+  font-family:'DM Serif Display',serif;
+  font-size:1.35rem;
+  font-weight:400;
+  margin-bottom:3px;
+  line-height:1.3;
+}
+
+.hero p{
+  font-size:12px;
+  opacity:.86;
+  margin:0;
+}
+
+.hero-btns{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+
+.hero-btns button{
+  background:rgba(255,255,255,0.16);
+  border:1px solid rgba(255,255,255,0.22);
+  color:#fff;
+  border-radius:var(--radius-sm);
+  padding:7px 13px;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:.25s ease;
+}
+
+.hero-btns button:hover{
+  background:rgba(255,255,255,0.25);
+  transform:translateY(-2px);
+}
+
+.pg-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 260px;
+  gap:14px;
+  align-items:start;
+}
+
+.pg-sidebar{
+  position:sticky;
+  top:14px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  box-shadow:var(--shadow-sm);
+  transition:.25s ease;
+  margin-bottom:12px;
+  animation:cardRise .55s ease;
+}
+
+@keyframes cardRise{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.card:last-child{
+  margin-bottom:0;
+}
+
+.card:hover{
+  box-shadow:var(--shadow-md);
+  transform:translateY(-2px);
+}
+
+.card-title{
+  font-size:13px;
+  font-weight:700;
+  color:var(--ink);
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.gallery{
+  border-radius:var(--radius-md);
+  overflow:hidden;
+  height:220px;
+  position:relative;
+  background:var(--surface-3);
+  margin-bottom:12px;
+}
+
+.slider-track{
+  display:flex;
+  height:100%;
+  transition:transform .9s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+
+.slide{
+  min-width:100%;
+  height:100%;
+  overflow:hidden;
+  position:relative;
+}
+
+.slide img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transform:scale(1.02);
+  transition:transform 1.2s ease;
+}
+
+.slide.active img{
+  transform:scale(1.08);
+}
+
+.img-placeholder{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--surface-3);
+  color:var(--ink-3);
+  font-size:13px;
+}
+
+.pop-badge{
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:rgba(255,255,255,0.93);
+  color:var(--ink);
+  font-size:10px;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:20px;
+  z-index:5;
+  box-shadow:var(--shadow-sm);
+  animation:floatBadge 2.5s ease-in-out infinite;
+}
+
+@keyframes floatBadge{
+  0%{transform:translateY(0);}
+  50%{transform:translateY(-4px);}
+  100%{transform:translateY(0);}
+}
+
+.wl-btn{
+  position:absolute;
+  top:10px;
+  right:10px;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:none;
+  background:rgba(255,255,255,0.93);
+  color:var(--ink-3);
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:5;
+  box-shadow:var(--shadow-sm);
+  transition:.25s ease;
+}
+
+.wl-btn:hover{
+  transform:scale(1.1);
+}
+
+.wl-btn.active{
+  color:var(--danger);
+  background:#fff0f3;
+}
+
+.sl-nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:30px;
+  height:30px;
+  border:none;
+  border-radius:50%;
+  background:rgba(255,255,255,0.92);
+  color:var(--ink);
+  font-size:16px;
+  z-index:5;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:var(--shadow-sm);
+  transition:.25s ease;
+}
+
+.sl-nav:hover{
+  transform:translateY(-50%) scale(1.1);
+  background:#fff;
+}
+
+.sl-nav.prev{
+  left:10px;
+}
+
+.sl-nav.next{
+  right:10px;
+}
+
+.sl-dots{
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:5px;
+  z-index:5;
+}
+
+.sl-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  border:none;
+  background:rgba(255,255,255,0.5);
+  cursor:pointer;
+  padding:0;
+  transition:.25s ease;
+}
+
+.sl-dot.a{
+  background:#fff;
+  transform:scale(1.35);
+}
+
+.prop-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+
+.prop-name{
+  font-family:'DM Serif Display',serif;
+  font-size:1.15rem;
+  font-weight:400;
+  color:var(--ink);
+}
+
+.type-pill{
+  background:var(--accent-light);
+  color:var(--accent);
+  border-radius:20px;
+  padding:4px 11px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.meta-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  font-size:12px;
+  color:var(--ink-2);
+  margin-bottom:12px;
+}
+
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+
+.stat-box{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:9px 8px;
+  text-align:center;
+}
+
+.stat-lbl{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--ink-3);
+  font-weight:700;
+  margin-bottom:3px;
+}
+
+.stat-val{
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink);
+}
+
+.desc-text{
+  font-size:13px;
+  color:var(--ink-2);
+  line-height:1.7;
+  margin:0;
+}
+
+.tag-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.tag{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--ink-2);
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:11px;
+  font-weight:600;
+}
+
+.tag.ok{
+  background:var(--green-light);
+  border-color:transparent;
+  color:#166534;
+}
+
+.drop-btn{
+  width:100%;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--ink);
+  border-radius:var(--radius-sm);
+  padding:10px 13px;
+  font-size:13px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+}
+
+.drop-btn:hover{
+  background:var(--surface-3);
+}
+
+.drop-btn .arrow{
+  font-size:11px;
+  transition:.25s ease;
+  display:inline-block;
+  color:var(--ink-3);
+}
+
+.drop-btn .arrow.up{
+  transform:rotate(180deg);
+}
+
+.drop-body{
+  display:none;
+  margin-top:10px;
+  animation:fadeSlide .3s ease;
+}
+
+.drop-body.open{
+  display:block;
+}
+
+@keyframes fadeSlide{
+  from{opacity:0;transform:translateY(-6px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.info-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.info-item{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:9px 10px;
+  font-size:12px;
+  color:var(--ink-2);
+}
+
+.info-item strong{
+  color:var(--ink);
+}
+
+.nearby-item{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:9px 12px;
+  font-size:12px;
+  color:var(--ink-2);
+  margin-bottom:6px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.nearby-item:last-child{
+  margin-bottom:0;
+}
+
+.map-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--accent);
+  color:#fff;
+  border-radius:var(--radius-sm);
+  padding:8px 14px;
+  font-size:12px;
+  font-weight:700;
+  text-decoration:none;
+  transition:.25s ease;
+}
+
+.map-btn:hover{
+  opacity:.88;
+  color:#fff;
+  transform:translateY(-2px);
+}
+
+.rating-bar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  margin-bottom:10px;
+}
+
+.rating-num{
+  font-family:'DM Serif Display',serif;
+  font-size:1.5rem;
+  color:var(--accent);
+  line-height:1;
+}
+
+.stars{
+  color:#f59e0b;
+  font-size:13px;
+}
+
+.rev-count{
+  font-size:12px;
+  color:var(--ink-3);
+  margin-top:2px;
+}
+
+.review-card{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:11px 12px;
+  margin-bottom:8px;
+  transition:.25s ease;
+}
+
+.review-card:hover{
+  box-shadow:var(--shadow-sm);
+  transform:translateY(-2px);
+}
+
+.rev-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:3px;
+  flex-wrap:wrap;
+}
+
+.rev-name{
+  font-size:13px;
+  font-weight:700;
+}
+
+.rev-date{
+  font-size:11px;
+  color:var(--ink-3);
+}
+
+.rev-stars{
+  color:#f59e0b;
+  font-size:11px;
+  margin-bottom:4px;
+}
+
+.rev-text{
+  font-size:12px;
+  color:var(--ink-2);
+  line-height:1.55;
+}
+
+.empty-rev{
+  text-align:center;
+  color:var(--ink-3);
+  font-size:13px;
+  padding:8px 0;
+}
+
+.form-box{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:13px;
+  margin-top:12px;
+}
+
+.form-box-title{
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:10px;
+}
+
+.form-box label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--ink-2);
+  margin-bottom:4px;
+}
+
+.form-box select,
+.form-box textarea{
+  width:100%;
+  border:1px solid var(--border-2);
+  border-radius:var(--radius-sm);
+  padding:8px 10px;
+  font-size:12px;
+  background:var(--surface);
+  color:var(--ink);
+  margin-bottom:10px;
+  outline:none;
+  font-family:'DM Sans',sans-serif;
+}
+
+.form-box select:focus,
+.form-box textarea:focus{
+  border-color:var(--accent);
+}
+
+.submit-btn{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-sm);
+  padding:8px 16px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:.25s ease;
+}
+
+.submit-btn:hover{
+  opacity:.88;
+  transform:translateY(-2px);
+}
+
+.price-main{
+  font-family:'DM Serif Display',serif;
+  font-size:1.65rem;
+  color:var(--accent);
+  line-height:1;
+}
+
+.price-sub{
+  font-size:11px;
+  color:var(--ink-3);
+  margin:4px 0 12px;
+}
+
+.price-table,
+.contact-table,
+.sum-table{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  margin-bottom:12px;
+}
+
+.p-row,
+.c-row,
+.s-row{
+  display:flex;
+  justify-content:space-between;
+  padding:8px 11px;
+  font-size:12px;
+  color:var(--ink-2);
+  border-bottom:1px solid var(--border);
+  gap:8px;
+}
+
+.p-row:last-child,
+.c-row:last-child,
+.s-row:last-child{
+  border-bottom:none;
+}
+
+.p-row:last-child,
+.s-row:last-child{
+  font-weight:700;
+  color:var(--accent);
+  background:var(--surface);
+}
+
+.c-row strong{
+  color:var(--ink);
+  text-align:right;
+}
+
+.book-btn{
+  width:100%;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-sm);
+  padding:10px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  margin-bottom:12px;
+  font-family:'DM Sans',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:.25s ease;
+}
+
+.book-btn:hover{
+  opacity:.9;
+  transform:translateY(-2px);
+}
+
+.extra-lbl{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--ink-3);
+  font-weight:800;
+  margin-bottom:8px;
+}
+
+.e-row{
+  display:flex;
+  justify-content:space-between;
+  padding:7px 0;
+  font-size:12px;
+  color:var(--ink-2);
+  border-bottom:1px solid var(--border);
+  gap:8px;
+}
+
+.e-row:last-child{
+  border-bottom:none;
+}
+
+.e-row strong{
+  color:var(--ink);
+  text-align:right;
+}
+
+.c-btns{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.c-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border-radius:var(--radius-sm);
+  padding:9px;
+  font-size:12px;
+  font-weight:700;
+  text-decoration:none;
+  border:none;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:.25s ease;
+}
+
+.c-btn:hover{
+  opacity:.88;
+  transform:translateY(-2px);
+}
+
+.c-btn.call{
+  background:var(--accent);
+  color:#fff;
+}
+
+.c-btn.wa{
+  background:var(--green);
+  color:#fff;
+}
+
+.bmodal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.45);
+  z-index:500;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  backdrop-filter:blur(3px);
+}
+
+.bmodal.open{
+  display:flex;
+}
+
+.bmodal-box{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  padding:18px;
+  width:100%;
+  max-width:500px;
+  max-height:88vh;
+  overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  animation:fadeSlide .3s ease;
+}
+
+.bmodal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.bmodal-head h3{
+  font-family:'DM Serif Display',serif;
+  font-size:1.12rem;
+  font-weight:400;
+  margin:0;
+}
+
+.close-btn{
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:1px solid var(--border-2);
+  background:var(--surface-2);
+  color:var(--ink-2);
+  cursor:pointer;
+  font-size:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:.2s ease;
+}
+
+.close-btn:hover{
+  transform:rotate(90deg);
+}
+
+.m-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:2px;
+}
+
+.m-grid label,
+.bmodal-box label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--ink-2);
+  margin-bottom:4px;
+}
+
+.bmodal-box input,
+.bmodal-box select{
+  width:100%;
+  border:1px solid var(--border-2);
+  border-radius:var(--radius-sm);
+  padding:8px 10px;
+  font-size:12px;
+  background:var(--surface);
+  color:var(--ink);
+  margin-bottom:10px;
+  outline:none;
+  font-family:'DM Sans',sans-serif;
+}
+
+.bmodal-box input:focus,
+.bmodal-box select:focus{
+  border-color:var(--accent);
+}
+
+.upi-box{
+  background:var(--accent-light);
+  border:1px solid rgba(79,70,229,.15);
+  border-radius:var(--radius-sm);
+  padding:11px 12px;
+  text-align:center;
+  margin-bottom:12px;
+}
+
+.upi-title{
+  font-size:13px;
+  font-weight:800;
+  color:var(--accent);
+}
+
+.upi-sub{
+  font-size:11px;
+  color:var(--ink-3);
+  margin-top:2px;
+}
+
+.pay-btn{
+  width:100%;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-sm);
+  padding:11px;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:.25s ease;
+}
+
+.pay-btn:hover{
+  opacity:.9;
+  transform:translateY(-2px);
+}
+
+@media(max-width:900px){
+  .pg-grid{
+    grid-template-columns:1fr;
+  }
+
+  .pg-sidebar{
+    position:static;
+  }
+}
+
+@media(max-width:600px){
+  .stats-row,
+  .info-grid,
+  .m-grid{
+    grid-template-columns:1fr;
+  }
+
+  .hero h1{
+    font-size:1.08rem;
+  }
+
+  .price-main{
+    font-size:1.4rem;
+  }
+
+  .gallery{
+    height:190px;
+  }
+}
+</style>
+
+{% with prop=property %}
+
+<div class="container dp">
+
+  <div class="breadcrumb">
+    <a href="/">Home</a> ›
+    <a href="{% url 'modelapp:property_list' %}">Listings</a> ›
+    <span>{{ prop.name }}</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-left">
+      <span class="hero-chip">🏠 Property Details</span>
+      <h1>{{ prop.name }}</h1>
+      <p>View details, pricing, amenities, reviews and contact the owner.</p>
+
+      <div class="hero-btns">
+        <button type="button" onclick="speakDetails()">🔊 AI Voice</button>
+        <button type="button" onclick="stopVoice()">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-grid">
+
+    <div class="pg-left">
+
+      <div class="card">
+        <div class="gallery" id="gallery">
+          <span class="pop-badge">🔥 Popular</span>
+
+          <a href="{% url 'modelapp:add_to_wishlist' prop.id %}">
+            <button class="wl-btn {% if is_wishlisted %}active{% endif %}" type="button">
+              {% if is_wishlisted %}♥{% else %}♡{% endif %}
+            </button>
+          </a>
+
+          <div class="slider-track" id="sliderTrack">
+            {% if prop.images.all %}
+              {% for image in prop.images.all %}
+                <div class="slide {% if forloop.first %}active{% endif %}">
+                  <img src="{{ image.image.url }}" alt="{{ prop.name }}">
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="slide active">
+                <img src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=900&q=80" alt="Room">
+              </div>
+              <div class="slide">
+                <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900&q=80" alt="Room">
+              </div>
+              <div class="slide">
+                <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=900&q=80" alt="Room">
+              </div>
+            {% endif %}
+          </div>
+
+          <button class="sl-nav prev" type="button" onclick="slide(-1)">‹</button>
+          <button class="sl-nav next" type="button" onclick="slide(1)">›</button>
+          <div class="sl-dots" id="slDots"></div>
+        </div>
+
+        <div class="prop-head">
+          <div>
+            <div class="prop-name">{{ prop.name }}</div>
+            <div class="meta-row">
+              <span>📍 {{ prop.location }}</span>
+              <span>⭐ {{ prop.average_rating }}/5</span>
+              <span>For: <strong>{{ prop.gender_allowed }}</strong></span>
+            </div>
+          </div>
+
+          <span class="type-pill">{{ prop.property_type }}</span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-lbl">Type</div>
+            <div class="stat-val">{{ prop.property_type }}</div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-lbl">For</div>
+            <div class="stat-val">{{ prop.gender_allowed }}</div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-lbl">Available</div>
+            <div class="stat-val">{{ prop.available_rooms }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 Description</div>
+        <p class="desc-text">{{ prop.description }}</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✅ Amenities</div>
+
+        <div class="tag-list">
+          {% if prop.wifi %}<span class="tag ok">WiFi</span>{% endif %}
+          {% if prop.food %}<span class="tag ok">Food</span>{% endif %}
+          {% if prop.ac %}<span class="tag ok">AC</span>{% endif %}
+          {% if prop.attached_bathroom %}<span class="tag ok">Attached Bathroom</span>{% endif %}
+          {% if prop.common_bathroom %}<span class="tag">Common Bathroom</span>{% endif %}
+          {% if prop.cctv %}<span class="tag ok">CCTV</span>{% endif %}
+          {% if prop.security_guard %}<span class="tag ok">Security Guard</span>{% endif %}
+          {% if prop.biometric_entry %}<span class="tag ok">Biometric Entry</span>{% endif %}
+          {% if prop.laundry %}<span class="tag ok">Laundry</span>{% endif %}
+          {% if prop.parking %}<span class="tag ok">Parking</span>{% endif %}
+          {% if prop.power_backup %}<span class="tag ok">Power Backup</span>{% endif %}
+          {% if prop.water_supply %}<span class="tag ok">Water Supply</span>{% endif %}
+          {% if prop.electricity_supply %}<span class="tag ok">Electricity</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="drop-btn" type="button" onclick="toggleDrop('propInfoBody','propInfoArrow')">
+          <span>ℹ️ Property Information</span>
+          <span class="arrow" id="propInfoArrow">▾</span>
+        </button>
+
+        <div class="drop-body" id="propInfoBody">
+          <div class="info-grid">
+            <div class="info-item"><strong>Single Beds:</strong> {{ prop.single_bed }}</div>
+            <div class="info-item"><strong>Double Beds:</strong> {{ prop.double_bed }}</div>
+            <div class="info-item"><strong>Total Rooms:</strong> {{ prop.total_rooms }}</div>
+            <div class="info-item"><strong>Available Rooms:</strong> {{ prop.available_rooms }}</div>
+            <div class="info-item"><strong>Meal Type:</strong> {{ prop.meal_type }}</div>
+            <div class="info-item"><strong>Created:</strong> {{ prop.created_at|date:"M d, Y" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="drop-btn" type="button" onclick="toggleDrop('nearbyBody','nearbyArrow')">
+          <span>🏪 Nearby Essentials</span>
+          <span class="arrow" id="nearbyArrow">▾</span>
+        </button>
+
+        <div class="drop-body" id="nearbyBody">
+          {% if nearby_places %}
+            {% for place in nearby_places %}
+              <div class="nearby-item">📍 <span>{{ place.name }} — {{ place.distance }}</span></div>
+            {% endfor %}
+          {% else %}
+            <div class="nearby-item">📍 <span>No nearby data found</span></div>
+          {% endif %}
+
+          <div class="nearby-item">💊 <span>Medical Store nearby</span></div>
+          <div class="nearby-item">☕ <span>Food &amp; Cafes around this area</span></div>
+          <div class="nearby-item">🚌 <span>Bus stop / Auto stand nearby</span></div>
+          <div class="nearby-item">🏦 <span>ATM / Bank available nearby</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📍 Location</div>
+
+        <a href="{% if prop.map_link %}{{ prop.map_link }}{% else %}https://www.google.com/maps?q={{ prop.location|urlencode }}{% endif %}" target="_blank" class="map-btn">
+          📍 Open in Google Maps
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⭐ Reviews</div>
+
+        <div class="rating-bar">
+          <div class="rating-num">{{ prop.average_rating }}</div>
+
+          <div>
+            <div class="stars">
+              {% if prop.average_rating >= 4 %}
+                ★★★★★
+              {% elif prop.average_rating >= 3 %}
+                ★★★★☆
+              {% elif prop.average_rating >= 2 %}
+                ★★★☆☆
+              {% else %}
+                ★★☆☆☆
+              {% endif %}
+            </div>
+
+            <div class="rev-count">{{ reviews|length }} review{{ reviews|length|pluralize }}</div>
+          </div>
+        </div>
+
+        {% if reviews %}
+          {% for review in reviews %}
+            <div class="review-card">
+              <div class="rev-head">
+                <span class="rev-name">{{ review.user.username }}</span>
+                <span class="rev-date">{{ review.created_at|date:"M d, Y" }}</span>
+              </div>
+
+              <div class="rev-stars">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+              </div>
+
+              <div class="rev-text">{{ review.comment }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-rev">No reviews yet. Be the first!</div>
+        {% endif %}
+
+        <div class="form-box">
+          <div class="form-box-title">Write a review</div>
+
+          <form method="POST">
+            {% csrf_token %}
+
+            <label>Rating *</label>
+            <select name="rating" required>
+              <option value="">Select rating</option>
+              <option value="5">★★★★★ Excellent</option>
+              <option value="4">★★★★☆ Good</option>
+              <option value="3">★★★☆☆ Average</option>
+              <option value="2">★★☆☆☆ Below average</option>
+              <option value="1">★☆☆☆☆ Poor</option>
+            </select>
+
+            <label>Comment *</label>
+            <textarea name="comment" rows="3" placeholder="Share your experience..." required></textarea>
+
+            <button type="submit" class="submit-btn">Submit Review</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="pg-sidebar">
+
+      <div class="card">
+        <div class="price-main">₹{{ prop.price }}</div>
+        <div class="price-sub">per month</div>
+
+        <div class="price-table">
+          <div class="p-row">
+            <span>Monthly Rent</span>
+            <span>₹{{ prop.price }}</span>
+          </div>
+
+          <div class="p-row">
+            <span>Deposit</span>
+            <span>₹{{ prop.deposit_amount }}</span>
+          </div>
+
+          <div class="p-row">
+            <span>Installation</span>
+            <span>₹{{ prop.installation_fee }}</span>
+          </div>
+
+          <div class="p-row">
+            <span>First Payment</span>
+            <span>₹{{ prop.price|add:prop.deposit_amount|add:prop.installation_fee }}</span>
+          </div>
+        </div>
+
+        <button class="book-btn" type="button" onclick="openModal()">📅 Book Now</button>
+
+        <div class="extra-lbl">Extra details</div>
+
+        <div class="e-row">
+          <span>Meal Type</span>
+          <strong>{{ prop.meal_type }}</strong>
+        </div>
+
+        <div class="e-row">
+          <span>Available</span>
+          <strong>{{ prop.available_rooms }} rooms</strong>
+        </div>
+
+        <div class="e-row">
+          <span>Location</span>
+          <strong>{{ prop.location }}</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👤 Contact Owner</div>
+
+        <div class="contact-table">
+          <div class="c-row">
+            <span>Name</span>
+            <strong>{{ prop.owner_name|default:"Property Owner" }}</strong>
+          </div>
+
+          <div class="c-row">
+            <span>Phone</span>
+            <strong>{{ prop.owner_phone|default:"+91 9876543210" }}</strong>
+          </div>
+
+          <div class="c-row">
+            <span>WhatsApp</span>
+            <strong>{{ prop.owner_whatsapp|default:"+91 9876543210" }}</strong>
+          </div>
+        </div>
+
+        <div class="c-btns">
+          <a href="tel:{{ prop.owner_phone|default:'9876543210' }}" class="c-btn call">📞 Call Owner</a>
+
+          <a href="https://wa.me/{{ prop.owner_whatsapp|default:'919876543210'|cut:'+'|cut:' ' }}" target="_blank" class="c-btn wa">
+            💬 WhatsApp Owner
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="bmodal" id="bookingModal" onclick="if(event.target===this)closeModal()">
+  <div class="bmodal-box">
+
+    <div class="bmodal-head">
+      <h3>Booking &amp; Payment</h3>
+      <button class="close-btn" type="button" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="m-grid">
+      <div>
+        <label>Check-in date</label>
+        <input type="date" id="cin">
+      </div>
+
+      <div>
+        <label>Duration</label>
+        <select id="dur" onchange="calcBooking()">
+          <option value="1">1 month</option>
+          <option value="3">3 months</option>
+          <option value="6">6 months</option>
+          <option value="12">12 months</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Meal Plan</label>
+    <select id="mealSel" onchange="calcBooking()">
+      <option value="0" data-name="No Meals">No Meals — ₹0/month</option>
+      <option value="1500" data-name="Breakfast Only">Breakfast Only — ₹1,500/month</option>
+      <option value="2500" data-name="Breakfast + Dinner">Breakfast + Dinner — ₹2,500/month</option>
+      <option value="3500" data-name="Full Meals">Full Meals — ₹3,500/month</option>
+    </select>
+
+    <div class="upi-box">
+      <div class="upi-title">📱 UPI Payment</div>
+      <div class="upi-sub">Only UPI payment method is available</div>
+    </div>
+
+    <div class="sum-table">
+      <div class="s-row">
+        <span>Monthly Rent</span>
+        <span>₹{{ prop.price }}</span>
+      </div>
+
+      <div class="s-row">
+        <span>Duration</span>
+        <span><span id="sD">1</span> month(s)</span>
+      </div>
+
+      <div class="s-row">
+        <span>Room Rent Total</span>
+        <span>₹<span id="sR">{{ prop.price }}</span></span>
+      </div>
+
+      <div class="s-row">
+        <span>Selected Meal</span>
+        <span id="sMealName">No Meals</span>
+      </div>
+
+      <div class="s-row">
+        <span>Meal Charges</span>
+        <span>₹<span id="sM">0</span></span>
+      </div>
+
+      <div class="s-row">
+        <span>Deposit</span>
+        <span>₹{{ prop.deposit_amount }}</span>
+      </div>
+
+      <div class="s-row">
+        <span>Installation</span>
+        <span>₹{{ prop.installation_fee }}</span>
+      </div>
+
+      <div class="s-row">
+        <span>Total Payable</span>
+        <span>₹<span id="sT">{{ prop.price|add:prop.deposit_amount|add:prop.installation_fee }}</span></span>
+      </div>
+    </div>
+
+    <button class="pay-btn" type="button" onclick="goToPayment()">💳 Proceed to Payment</button>
+
+  </div>
+</div>
+
+<script>
+let cur = 0;
+const track = document.getElementById('sliderTrack');
+const slides = track ? track.querySelectorAll('.slide') : [];
+const total = slides.length;
+const dotsEl = document.getElementById('slDots');
+const gallery = document.getElementById('gallery');
+let autoTimer = null;
+
+function updateActiveSlide(){
+  slides.forEach((slide,index)=>{
+    slide.classList.toggle('active',index === cur);
+  });
+
+  document.querySelectorAll('.sl-dot').forEach((dot,index)=>{
+    dot.classList.toggle('a',index === cur);
+  });
+}
+
+function goTo(i){
+  if(!track || total === 0) return;
+
+  cur = (i + total) % total;
+  track.style.transform = `translateX(-${cur * 100}%)`;
+  updateActiveSlide();
+}
+
+function slide(step){
+  goTo(cur + step);
+  restartAuto();
+}
+
+function createDots(){
+  if(!dotsEl) return;
+
+  dotsEl.innerHTML = '';
+
+  slides.forEach((_,i)=>{
+    const d = document.createElement('button');
+    d.className = 'sl-dot' + (i === 0 ? ' a' : '');
+    d.type = 'button';
+    d.onclick = ()=>{
+      goTo(i);
+      restartAuto();
+    };
+    dotsEl.appendChild(d);
+  });
+}
+
+function startAuto(){
+  if(total <= 1) return;
+
+  clearInterval(autoTimer);
+
+  autoTimer = setInterval(()=>{
+    goTo(cur + 1);
+  },3500);
+}
+
+function stopAuto(){
+  clearInterval(autoTimer);
+}
+
+function restartAuto(){
+  stopAuto();
+  startAuto();
+}
+
+createDots();
+goTo(0);
+startAuto();
+
+if(gallery){
+  gallery.addEventListener('mouseenter',stopAuto);
+  gallery.addEventListener('mouseleave',startAuto);
+  gallery.addEventListener('touchstart',stopAuto,{passive:true});
+  gallery.addEventListener('touchend',startAuto,{passive:true});
+}
+
+function toggleDrop(bodyId,arrowId){
+  const body = document.getElementById(bodyId);
+  const arrow = document.getElementById(arrowId);
+
+  if(!body || !arrow) return;
+
+  const isOpen = body.classList.toggle('open');
+  arrow.classList.toggle('up',isOpen);
+}
+
+function openModal(){
+  const modal = document.getElementById('bookingModal');
+  modal.classList.add('open');
+  calcBooking();
+}
+
+function closeModal(){
+  const modal = document.getElementById('bookingModal');
+  modal.classList.remove('open');
+}
+
+const RENT = Number('{{ prop.price|default:0 }}') || 0;
+const DEPOSIT = Number('{{ prop.deposit_amount|default:0 }}') || 0;
+const INSTALL = Number('{{ prop.installation_fee|default:0 }}') || 0;
+
+function onlyNumberText(value){
+  return Number(String(value).replace(/,/g,'')) || 0;
+}
+
+function formatINR(value){
+  return Number(value || 0).toLocaleString('en-IN');
+}
+
+function calcBooking(){
+  const durEl = document.getElementById('dur');
+  const mealEl = document.getElementById('mealSel');
+
+  const dur = Number(durEl.value) || 1;
+  const mealMonthlyCost = Number(mealEl.value) || 0;
+
+  const selectedOption = mealEl.options[mealEl.selectedIndex];
+  const mealName = selectedOption.getAttribute('data-name') || 'No Meals';
+
+  const roomTotal = RENT * dur;
+  const mealTotal = mealMonthlyCost * dur;
+  const totalAmount = roomTotal + mealTotal + DEPOSIT + INSTALL;
+
+  document.getElementById('sD').textContent = dur;
+  document.getElementById('sR').textContent = formatINR(roomTotal);
+  document.getElementById('sMealName').textContent = mealName;
+  document.getElementById('sM').textContent = formatINR(mealTotal);
+  document.getElementById('sT').textContent = formatINR(totalAmount);
+}
+
+function goToPayment(){
+  calcBooking();
+
+  const checkin = document.getElementById('cin').value || '';
+  const dur = Number(document.getElementById('dur').value) || 1;
+
+  const mealEl = document.getElementById('mealSel');
+  const selectedOption = mealEl.options[mealEl.selectedIndex];
+
+  const mealMonthlyCost = Number(mealEl.value) || 0;
+  const mealName = selectedOption.getAttribute('data-name') || 'No Meals';
+
+  const roomRentTotal = RENT * dur;
+  const mealTotal = mealMonthlyCost * dur;
+  const totalAmount = roomRentTotal + mealTotal + DEPOSIT + INSTALL;
+
+  const url = "{% url 'modelapp:payment' prop.id %}" +
+    `?checkin=${encodeURIComponent(checkin)}` +
+    `&duration=${encodeURIComponent(dur)}` +
+    `&meal_plan=${encodeURIComponent(mealName)}` +
+    `&meal_monthly_cost=${encodeURIComponent(mealMonthlyCost)}` +
+    `&meal_cost=${encodeURIComponent(mealTotal)}` +
+    `&room_rent_total=${encodeURIComponent(roomRentTotal)}` +
+    `&deposit=${encodeURIComponent(DEPOSIT)}` +
+    `&installation=${encodeURIComponent(INSTALL)}` +
+    `&payment_method=${encodeURIComponent('UPI')}` +
+    `&total=${encodeURIComponent(totalAmount)}`;
+
+  window.location.href = url;
+}
+
+function speakDetails(){
+  if(!('speechSynthesis' in window)){
+    alert('Voice not supported.');
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const text = `Property name is {{ prop.name|escapejs }}. Location is {{ prop.location|escapejs }}. Type is {{ prop.property_type|escapejs }}. Available for {{ prop.gender_allowed|escapejs }}. Rent is {{ prop.price }} rupees per month. Deposit is {{ prop.deposit_amount }} rupees. {{ prop.available_rooms }} rooms available. Rating is {{ prop.average_rating }} out of 5. {{ prop.description|striptags|escapejs }}.`;
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1;
+  u.pitch = 1;
+  u.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(v => /female|zira|susan|heera/i.test(v.name));
+
+  if(v){
+    u.voice = v;
+  }
+
+  window.speechSynthesis.speak(u);
+}
+
+function stopVoice(){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+  }
+}
+
+if('speechSynthesis' in window){
+  window.speechSynthesis.onvoiceschanged = function(){};
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  calcBooking();
+});
+</script>
+
+{% endwith %}
+{% endblock %}

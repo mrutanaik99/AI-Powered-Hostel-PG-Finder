@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StayFinder AI Assistant</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            background:#f8fafc;
+            padding:40px;
+        }
+
+        .box{
+            max-width:800px;
+            margin:auto;
+            background:white;
+            border-radius:25px;
+            padding:40px;
+            box-shadow:0 15px 40px rgba(0,0,0,0.08);
+        }
+
+        h1{
+            color:#0f172a;
+            margin-bottom:25px;
+        }
+
+        .ai-message{
+            background:#eff6ff;
+            padding:25px;
+            border-radius:20px;
+            line-height:1.8;
+            font-size:18px;
+            color:#1e293b;
+        }
+
+        .stats{
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:20px;
+            margin-top:30px;
+        }
+
+        .card{
+            background:white;
+            border-radius:18px;
+            padding:25px;
+            border:1px solid #e2e8f0;
+            box-shadow:0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .card h2{
+            margin:0;
+            color:#0d6efd;
+        }
+
+        button{
+            margin-top:25px;
+            border:none;
+            padding:14px 24px;
+            border-radius:40px;
+            background:linear-gradient(135deg,#0d6efd,#4f46e5);
+            color:white;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        a{
+            margin-left:15px;
+            text-decoration:none;
+            font-weight:bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h1>🤖 StayFinder AI Assistant</h1>
+
+    <div class="ai-message" id="aiText">
+        {{ ai_message }}
+    </div>
+
+    <button onclick="speakAI()">
+        🔊 Speak Assistant
+    </button>
+
+    <a href="/admin/">Back to Admin</a>
+
+    <div class="stats">
+
+        <div class="card">
+            <h2>{{ total_properties }}</h2>
+            <p>Total Properties</p>
+        </div>
+
+        <div class="card">
+            <h2>{{ total_bookings }}</h2>
+            <p>Total Bookings</p>
+        </div>
+
+        <div class="card">
+            <h2>{{ total_users }}</h2>
+            <p>Total Users</p>
+        </div>
+
+        <div class="card">
+            <h2>{{ total_reviews }}</h2>
+            <p>Total Reviews</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function speakAI(){
+
+    let text =
+        document.getElementById("aiText").innerText;
+
+    let speech =
+        new SpeechSynthesisUtterance(text);
+
+    speech.lang = "en-IN";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>

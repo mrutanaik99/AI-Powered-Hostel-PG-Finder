@@ -1,0 +1,524 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+body{
+    background:#f8fafc !important;
+    font-family:Arial, sans-serif;
+}
+
+.sf-admin{
+    padding:30px;
+    animation:fadeIn .8s ease;
+}
+
+.sf-hero{
+    background:
+    linear-gradient(rgba(15,23,42,.70),rgba(15,23,42,.70)),
+    url("https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80");
+    background-size:cover;
+    background-position:center;
+    border-radius:32px;
+    padding:50px;
+    color:white;
+    margin-bottom:30px;
+    box-shadow:0 25px 55px rgba(15,23,42,.18);
+    animation:slideDown .9s ease;
+}
+
+.sf-hero h1{
+    color:white !important;
+    font-size:42px;
+    font-weight:900;
+    margin-bottom:10px;
+}
+
+.sf-hero p{
+    max-width:750px;
+    opacity:.9;
+    line-height:1.7;
+}
+
+.sf-btn{
+    display:inline-block;
+    margin-top:18px;
+    padding:12px 24px;
+    border-radius:50px;
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    color:white !important;
+    text-decoration:none;
+    font-weight:900;
+    transition:.3s;
+}
+
+.sf-btn:hover{
+    transform:translateY(-4px) scale(1.03);
+    box-shadow:0 15px 35px rgba(13,110,253,.25);
+}
+
+.sf-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:22px;
+    margin-bottom:30px;
+}
+
+.sf-card{
+    background:white;
+    border-radius:24px;
+    padding:25px;
+    border:1px solid #eef2f7;
+    box-shadow:0 12px 35px rgba(15,23,42,.07);
+    transition:.35s;
+    animation:slideUp .9s ease;
+}
+
+.sf-card:hover{
+    transform:translateY(-7px);
+    box-shadow:0 20px 45px rgba(15,23,42,.13);
+}
+
+.sf-card-icon{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    color:white;
+    font-size:24px;
+    margin-bottom:16px;
+}
+
+.sf-card h2{
+    font-size:34px;
+    margin:0;
+    color:#0f172a;
+    font-weight:900;
+}
+
+.sf-card p{
+    color:#64748b;
+    font-weight:800;
+    margin-top:8px;
+}
+
+.sf-section{
+    background:white;
+    border-radius:26px;
+    padding:26px;
+    margin-bottom:28px;
+    border:1px solid #eef2f7;
+    box-shadow:0 12px 35px rgba(15,23,42,.07);
+    animation:slideUp 1s ease;
+}
+
+.sf-section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.sf-section-title h2{
+    margin:0;
+    color:#0f172a;
+    font-size:24px;
+    font-weight:900;
+}
+
+.sf-badge{
+    padding:7px 14px;
+    border-radius:50px;
+    font-size:13px;
+    font-weight:900;
+}
+
+.badge-red{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.badge-green{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.badge-blue{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.badge-yellow{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.sf-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.sf-table th{
+    background:#f8fafc;
+    color:#0f172a;
+    padding:15px;
+    text-align:left;
+    font-weight:900;
+}
+
+.sf-table td{
+    padding:15px;
+    border-bottom:1px solid #eef2f7;
+    color:#334155;
+    font-weight:700;
+}
+
+.sf-table tr{
+    transition:.3s;
+}
+
+.sf-table tr:hover{
+    background:#eff6ff;
+    transform:scale(1.01);
+}
+
+.sf-two-grid{
+    display:grid;
+    grid-template-columns:1.4fr .8fr;
+    gap:25px;
+}
+
+.sf-alert{
+    background:#f8fafc;
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:14px;
+    border-left:5px solid #0d6efd;
+    transition:.3s;
+}
+
+.sf-alert:hover{
+    transform:translateX(7px);
+    background:#eff6ff;
+}
+
+.sf-alert h4{
+    margin:0 0 6px;
+    color:#0f172a;
+    font-size:16px;
+    font-weight:900;
+}
+
+.sf-alert p{
+    margin:0;
+    color:#64748b;
+    line-height:1.6;
+}
+
+.sf-progress{
+    height:10px;
+    background:#e2e8f0;
+    border-radius:50px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.sf-progress span{
+    display:block;
+    height:100%;
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    border-radius:50px;
+    animation:growBar 1.4s ease;
+}
+
+.sf-actions{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+}
+
+.sf-action-card{
+    padding:22px;
+    border-radius:22px;
+    background:#f8fafc;
+    text-decoration:none !important;
+    color:#0f172a !important;
+    font-weight:900;
+    transition:.3s;
+    border:1px solid #e2e8f0;
+}
+
+.sf-action-card:hover{
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    color:white !important;
+    transform:translateY(-6px);
+}
+
+@keyframes fadeIn{
+    from{opacity:0}
+    to{opacity:1}
+}
+
+@keyframes slideDown{
+    from{opacity:0;transform:translateY(-35px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes slideUp{
+    from{opacity:0;transform:translateY(35px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes growBar{
+    from{width:0}
+}
+
+@media(max-width:900px){
+    .sf-two-grid{
+        grid-template-columns:1fr;
+    }
+
+    .sf-hero{
+        padding:30px;
+    }
+
+    .sf-hero h1{
+        font-size:30px;
+    }
+}
+</style>
+
+<div class="sf-admin">
+
+    <div class="sf-hero">
+        <h1>StayFinder AI Admin Dashboard</h1>
+        <p>
+            Control users, properties, bookings, payments, complaints, verification and AI risk alerts from one professional admin panel.
+        </p>
+        <a href="/admin/" class="sf-btn">Open Django Admin</a>
+    </div>
+
+    <div class="sf-grid">
+
+        <div class="sf-card">
+            <div class="sf-card-icon">👥</div>
+            <h2>{{ total_users }}</h2>
+            <p>Total Users</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">🏠</div>
+            <h2>{{ total_properties }}</h2>
+            <p>Total Properties</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">📅</div>
+            <h2>{{ total_bookings }}</h2>
+            <p>Total Bookings</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">💳</div>
+            <h2>{{ total_payments }}</h2>
+            <p>Total Payments</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">⏳</div>
+            <h2>{{ pending_approvals }}</h2>
+            <p>Pending Approvals</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">⚠️</div>
+            <h2>{{ risky_properties }}</h2>
+            <p>AI Risk Alerts</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">📢</div>
+            <h2>{{ complaints }}</h2>
+            <p>User Complaints</p>
+        </div>
+
+        <div class="sf-card">
+            <div class="sf-card-icon">✅</div>
+            <h2>{{ verified_properties }}</h2>
+            <p>Verified Properties</p>
+        </div>
+
+    </div>
+
+    <div class="sf-two-grid">
+
+        <div class="sf-section">
+            <div class="sf-section-title">
+                <h2>Property Verification Panel</h2>
+                <span class="sf-badge badge-yellow">Needs Review</span>
+            </div>
+
+            <table class="sf-table">
+                <tr>
+                    <th>Property</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Risk</th>
+                </tr>
+
+                <tr>
+                    <td>Girls PG Premium</td>
+                    <td>Tilakwadi</td>
+                    <td><span class="sf-badge badge-yellow">Pending</span></td>
+                    <td><span class="sf-badge badge-red">High</span></td>
+                </tr>
+
+                <tr>
+                    <td>Student Hostel</td>
+                    <td>RPD Cross</td>
+                    <td><span class="sf-badge badge-green">Verified</span></td>
+                    <td><span class="sf-badge badge-green">Low</span></td>
+                </tr>
+
+                <tr>
+                    <td>Budget PG</td>
+                    <td>Shahapur</td>
+                    <td><span class="sf-badge badge-yellow">Photo Check</span></td>
+                    <td><span class="sf-badge badge-yellow">Medium</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="sf-section">
+            <div class="sf-section-title">
+                <h2>AI Risk Alerts</h2>
+                <span class="sf-badge badge-red">Important</span>
+            </div>
+
+            <div class="sf-alert">
+                <h4>Low Price Detected</h4>
+                <p>One property rent looks too low compared to nearby PGs.</p>
+            </div>
+
+            <div class="sf-alert">
+                <h4>Duplicate Listing Warning</h4>
+                <p>Same image may be used in multiple property listings.</p>
+            </div>
+
+            <div class="sf-alert">
+                <h4>Complaint Alert</h4>
+                <p>Property received repeated complaints about food and safety.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="sf-section">
+        <div class="sf-section-title">
+            <h2>Booking & Payment Monitoring</h2>
+            <span class="sf-badge badge-blue">Live Tracking</span>
+        </div>
+
+        <table class="sf-table">
+            <tr>
+                <th>Booking ID</th>
+                <th>User</th>
+                <th>Property</th>
+                <th>Payment</th>
+                <th>Status</th>
+            </tr>
+
+            <tr>
+                <td>#BK101</td>
+                <td>Sakshi</td>
+                <td>Girls PG Premium</td>
+                <td>UPI</td>
+                <td><span class="sf-badge badge-green">Success</span></td>
+            </tr>
+
+            <tr>
+                <td>#BK102</td>
+                <td>Priya</td>
+                <td>Student Hostel</td>
+                <td>UPI</td>
+                <td><span class="sf-badge badge-yellow">Pending</span></td>
+            </tr>
+
+            <tr>
+                <td>#BK103</td>
+                <td>Anjali</td>
+                <td>Budget PG</td>
+                <td>UPI</td>
+                <td><span class="sf-badge badge-red">Failed</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="sf-two-grid">
+
+        <div class="sf-section">
+            <div class="sf-section-title">
+                <h2>Analytics Overview</h2>
+                <span class="sf-badge badge-blue">Monthly</span>
+            </div>
+
+            <p><b>Bookings Growth</b></p>
+            <div class="sf-progress"><span style="width:78%"></span></div>
+
+            <p><b>Verified Properties</b></p>
+            <div class="sf-progress"><span style="width:65%"></span></div>
+
+            <p><b>Payment Success Rate</b></p>
+            <div class="sf-progress"><span style="width:88%"></span></div>
+
+            <p><b>User Satisfaction</b></p>
+            <div class="sf-progress"><span style="width:72%"></span></div>
+        </div>
+
+        <div class="sf-section">
+            <div class="sf-section-title">
+                <h2>Admin Notifications</h2>
+                <span class="sf-badge badge-red">New</span>
+            </div>
+
+            <div class="sf-alert">
+                <h4>New Owner Approval</h4>
+                <p>2 owners are waiting for verification.</p>
+            </div>
+
+            <div class="sf-alert">
+                <h4>Payment Check</h4>
+                <p>1 booking payment is still pending.</p>
+            </div>
+
+            <div class="sf-alert">
+                <h4>Low Rated PG</h4>
+                <p>One PG received rating below 3 stars.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="sf-section">
+        <div class="sf-section-title">
+            <h2>Quick Admin Actions</h2>
+            <span class="sf-badge badge-green">Control Panel</span>
+        </div>
+
+        <div class="sf-actions">
+            <a href="/admin/modelapp/property/" class="sf-action-card">🏠 Manage Properties</a>
+            <a href="/admin/auth/user/" class="sf-action-card">👥 Manage Users</a>
+            <a href="/admin/modelapp/booking/" class="sf-action-card">📅 Check Bookings</a>
+            <a href="/admin/modelapp/payment/" class="sf-action-card">💳 Monitor Payments</a>
+            <a href="/admin/modelapp/review/" class="sf-action-card">⭐ View Reviews</a>
+            <a href="/admin/modelapp/wishlist/" class="sf-action-card">❤️ Wishlist Activity</a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

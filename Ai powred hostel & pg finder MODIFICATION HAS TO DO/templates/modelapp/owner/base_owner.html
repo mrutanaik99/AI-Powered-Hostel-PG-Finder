@@ -1,0 +1,1443 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StayFinder Owner Panel{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #4f46e5;
+            --dark: #0f172a;
+            --text: #334155;
+            --muted: #64748b;
+            --border: rgba(255,255,255,0.24);
+            --glass: rgba(255,255,255,0.76);
+            --glass-strong: rgba(255,255,255,0.88);
+            --gradient: linear-gradient(135deg, #0d6efd, #4f46e5);
+            --soft-gradient: linear-gradient(135deg, #dbeafe, #ede9fe);
+            --shadow: 0 18px 45px rgba(15,23,42,0.16);
+            --hover-shadow: 0 25px 60px rgba(13,110,253,0.22);
+            --radius: 28px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                linear-gradient(rgba(15,23,42,0.58), rgba(15,23,42,0.62)),
+                url("https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80")
+                center/cover fixed no-repeat;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at top left, rgba(13,110,253,0.28), transparent 34%),
+                radial-gradient(circle at top right, rgba(79,70,229,0.26), transparent 32%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes softPop {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .owner-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.48);
+            backdrop-filter: blur(6px);
+            z-index: 1030;
+        }
+
+        .sidebar-overlay.open {
+            display: block;
+        }
+
+        .owner-sidebar {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            bottom: 18px;
+            width: 280px;
+            background: rgba(255,255,255,0.78);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 34px;
+            box-shadow: var(--shadow);
+            padding: 16px;
+            z-index: 1040;
+            overflow-y: auto;
+            scrollbar-width: none;
+            animation: fadeUp .45s ease both;
+        }
+
+        .owner-sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 10px 8px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.35);
+            color: var(--dark);
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            box-shadow: 0 10px 24px rgba(13,110,253,0.30);
+            transition: .3s;
+        }
+
+        .sidebar-brand:hover .brand-logo {
+            transform: scale(1.06) rotate(4deg);
+        }
+
+        .brand-title {
+            font-size: 1.32rem;
+            font-weight: 900;
+            color: var(--dark);
+            line-height: 1;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .host-switch-card {
+            margin: 16px 0;
+            padding: 14px;
+            border-radius: 24px;
+            background: rgba(239,246,255,0.76);
+            border: 1px solid rgba(255,255,255,0.42);
+            box-shadow: 0 10px 25px rgba(15,23,42,0.06);
+        }
+
+        .host-switch-card h6 {
+            margin: 0;
+            font-weight: 900;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .host-switch-card p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .sidebar-add-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50px;
+            padding: 13px 18px;
+            font-weight: 800;
+            box-shadow: 0 12px 24px rgba(13,110,253,0.28);
+            transition: .3s;
+        }
+
+        .sidebar-add-btn:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 18px 34px rgba(13,110,253,0.34);
+        }
+
+        .nav-section-title {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 900;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            padding: 16px 10px 8px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 7px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 20px;
+            color: #334155;
+            font-size: 13.5px;
+            font-weight: 750;
+            transition: .28s;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(239,246,255,0.9);
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .sidebar-nav a.active {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 12px 25px rgba(13,110,253,0.28);
+        }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 15px;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav a.active .nav-icon {
+            background: rgba(255,255,255,0.22);
+            color: white;
+        }
+
+        .nav-label {
+            flex: 1;
+        }
+
+        .nav-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 50px;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .sidebar-user {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 24px;
+            background: rgba(255,255,255,0.58);
+            border: 1px solid rgba(255,255,255,0.42);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .sidebar-user-name {
+            font-size: 13px;
+            font-weight: 850;
+            color: var(--dark);
+        }
+
+        .sidebar-user-role {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .owner-main {
+            margin-left: 318px;
+            width: calc(100% - 318px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(248,250,252,0.16);
+            backdrop-filter: blur(2px);
+        }
+
+        .owner-topbar {
+            position: sticky;
+            top: 14px;
+            z-index: 999;
+            margin: 14px 22px 0 0;
+            background: rgba(255,255,255,0.82);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.42);
+            border-radius: 50px;
+            padding: 10px 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .sidebar-toggle-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.55);
+            background: white;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar-page-title {
+            color: var(--dark);
+            font-size: 1.05rem;
+            font-weight: 900;
+        }
+
+        .topbar-breadcrumb {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .topbar-breadcrumb a {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .topbar-search {
+            flex: 0 1 340px;
+        }
+
+        .topbar-search-inner {
+            position: relative;
+        }
+
+        .topbar-search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .topbar-search input {
+            width: 100%;
+            height: 42px;
+            border-radius: 50px;
+            border: 1px solid rgba(226,232,240,0.85);
+            background: rgba(255,255,255,0.72);
+            padding: 0 15px 0 42px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .topbar-search input:focus {
+            background: white;
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 4px rgba(13,110,253,0.12);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-owner,
+        .topbar-add-btn {
+            border: none;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 850;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 12px 25px rgba(13,110,253,0.28);
+            transition: .3s;
+        }
+
+        .btn-owner:hover,
+        .topbar-add-btn:hover {
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .notif-bell {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.86);
+            border: 1px solid rgba(226,232,240,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            position: relative;
+            transition: .3s;
+        }
+
+        .notif-bell:hover {
+            background: #eff6ff;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        .notification-dropdown {
+            width: 360px;
+            border: 1px solid rgba(255,255,255,0.55);
+            border-radius: 28px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            box-shadow: 0 25px 70px rgba(15,23,42,0.22);
+            padding: 12px;
+            animation: softPop .25s ease both;
+        }
+
+        .notification-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 8px 12px;
+            border-bottom: 1px solid rgba(226,232,240,0.75);
+            margin-bottom: 8px;
+        }
+
+        .notification-head h6 {
+            margin: 0;
+            color: var(--dark);
+            font-weight: 950;
+        }
+
+        .notification-head span {
+            font-size: 11px;
+            font-weight: 900;
+            color: #1d4ed8;
+            background: #dbeafe;
+            padding: 5px 10px;
+            border-radius: 50px;
+        }
+
+        .notification-card {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 20px;
+            color: var(--text);
+            transition: .25s;
+            margin-bottom: 6px;
+            background: rgba(248,250,252,0.72);
+            border: 1px solid rgba(226,232,240,0.65);
+        }
+
+        .notification-card:hover {
+            background: #eff6ff;
+            transform: translateX(4px);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 16px;
+            background: var(--soft-gradient);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .notification-title {
+            color: var(--dark);
+            font-size: 13.5px;
+            font-weight: 900;
+            margin-bottom: 2px;
+        }
+
+        .notification-text {
+            color: #475569;
+            font-size: 12px;
+            font-weight: 650;
+            line-height: 1.35;
+            margin-bottom: 3px;
+        }
+
+        .notification-time {
+            color: #94a3b8;
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+
+        .notification-footer {
+            padding-top: 8px;
+        }
+
+        .notification-footer a {
+            display: block;
+            text-align: center;
+            background: var(--gradient);
+            color: white;
+            padding: 11px;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .topbar-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.86);
+            border: 1px solid rgba(226,232,240,0.8);
+            border-radius: 50px;
+            padding: 5px 12px 5px 6px;
+            color: var(--dark);
+        }
+
+        .topbar-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .topbar-username {
+            font-size: 13px;
+            font-weight: 850;
+        }
+
+        .topbar-role-pill {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 50px;
+            font-size: 10px;
+            padding: 3px 8px;
+            font-weight: 900;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 22px;
+            box-shadow: 0 22px 55px rgba(15,23,42,0.18);
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .dropdown-item:hover {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .owner-content {
+            padding: 28px;
+            flex: 1;
+            animation: fadeUp .45s ease both;
+        }
+
+        .hero-owner-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 34px;
+            padding: 34px;
+            margin-bottom: 28px;
+            color: white;
+            background:
+                linear-gradient(rgba(15,23,42,0.56), rgba(15,23,42,0.66)),
+                url("https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.20);
+        }
+
+        .hero-owner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(12px);
+            color: white;
+            border-radius: 50px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .hero-owner-card h1 {
+            font-weight: 950;
+            margin-bottom: 8px;
+        }
+
+        .hero-owner-card p {
+            color: rgba(255,255,255,0.88);
+            max-width: 720px;
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+
+        .page-header-card {
+            background: rgba(255,255,255,0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.42);
+            border-radius: 34px;
+            box-shadow: var(--shadow);
+            padding: 26px;
+            margin-bottom: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(13,110,253,0.16), transparent 35%);
+            pointer-events: none;
+        }
+
+        .page-header-card h1 {
+            position: relative;
+            margin: 0 0 6px;
+            color: var(--dark);
+            font-size: 1.5rem;
+            font-weight: 950;
+        }
+
+        .page-header-card .subtitle {
+            position: relative;
+            margin: 0;
+            color: #475569;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .page-header-actions {
+            position: relative;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card,
+        .owner-card,
+        .owner-table-wrap,
+        .premium-card {
+            background: rgba(255,255,255,0.76);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.42);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: .35s;
+            overflow: hidden;
+        }
+
+        .stat-card {
+            padding: 22px;
+            height: 100%;
+        }
+
+        .stat-card:hover,
+        .owner-card:hover,
+        .premium-card:hover,
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+            border-color: rgba(191,219,254,0.9);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 20px;
+            background: var(--soft-gradient);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            margin-bottom: 14px;
+        }
+
+        .stat-value {
+            color: var(--dark);
+            font-size: 1.9rem;
+            font-weight: 950;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: #475569;
+            font-size: 13px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .owner-card-header,
+        .owner-table-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(255,255,255,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .owner-card-header h5,
+        .owner-table-head h5 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .owner-card-body {
+            padding: 22px;
+        }
+
+        .property-card {
+            background: rgba(255,255,255,0.78);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.42);
+            box-shadow: var(--shadow);
+            transition: .35s;
+            height: 100%;
+        }
+
+        .property-img-wrap {
+            position: relative;
+            height: 245px;
+            overflow: hidden;
+        }
+
+        .property-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: .55s;
+        }
+
+        .property-card:hover .property-img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .property-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255,255,255,0.94);
+            color: var(--dark);
+            border-radius: 50px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .property-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .property-content {
+            padding: 22px;
+        }
+
+        .ai-match {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 50px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .property-title {
+            font-size: 1.13rem;
+            font-weight: 950;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .property-location,
+        .ai-reason {
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .property-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .meta-chip {
+            background: rgba(241,245,249,0.9);
+            color: #334155;
+            padding: 7px 12px;
+            border-radius: 50px;
+            font-size: 12.5px;
+            font-weight: 750;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .price {
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 950;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead th {
+            background: rgba(248,250,252,0.82);
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 14px 20px;
+            border: none;
+        }
+
+        .table tbody td {
+            padding: 15px 20px;
+            border-color: rgba(226,232,240,0.65);
+            font-size: 13.5px;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(248,250,252,0.65);
+        }
+
+        .badge-owner {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-radius: 50px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 850;
+        }
+
+        .bg-success,
+        .badge-success {
+            background: #dcfce7 !important;
+            color: #16a34a !important;
+        }
+
+        .bg-warning,
+        .badge-warning {
+            background: #fef9c3 !important;
+            color: #a16207 !important;
+        }
+
+        .bg-danger,
+        .badge-danger {
+            background: #fee2e2 !important;
+            color: #dc2626 !important;
+        }
+
+        .bg-info,
+        .badge-info {
+            background: #dbeafe !important;
+            color: #1d4ed8 !important;
+        }
+
+        .badge-purple {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .badge-gray {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .form-control,
+        .form-select,
+        textarea {
+            border-radius: 16px !important;
+            border: 1px solid rgba(226,232,240,0.85) !important;
+            padding: 12px 15px !important;
+            font-size: 13.5px !important;
+            background: rgba(255,255,255,0.88) !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus,
+        textarea:focus {
+            border-color: #93c5fd !important;
+            box-shadow: 0 0 0 4px rgba(13,110,253,0.12) !important;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 20px;
+            padding: 14px 16px;
+            font-size: 13.5px;
+            font-weight: 750;
+            box-shadow: var(--shadow);
+        }
+
+        .owner-footer {
+            background: rgba(255,255,255,0.76);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid rgba(255,255,255,0.35);
+            padding: 18px;
+            text-align: center;
+            font-size: 12.5px;
+            color: #475569;
+        }
+
+        .owner-footer a {
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        @media(max-width: 991px) {
+            .owner-sidebar {
+                transform: translateX(-115%);
+                width: calc(100vw - 28px);
+                left: 14px;
+                top: 14px;
+                bottom: 14px;
+            }
+
+            .owner-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .owner-main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .owner-topbar {
+                margin: 12px;
+            }
+
+            .topbar-search {
+                display: none;
+            }
+
+            .owner-content {
+                padding: 16px;
+            }
+
+            .notification-dropdown {
+                width: 310px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .topbar-username,
+            .topbar-role-pill,
+            .topbar-add-btn span {
+                display: none;
+            }
+
+            .page-header-card,
+            .hero-owner-card {
+                padding: 22px;
+            }
+
+            .hero-owner-card h1,
+            .page-header-card h1 {
+                font-size: 1.3rem;
+            }
+
+            .price-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="owner-wrapper">
+
+    <nav class="owner-sidebar" id="ownerSidebar">
+
+        <a class="sidebar-brand" href="/">
+            <div class="brand-logo">S</div>
+            <div>
+                <div class="brand-title">StayFinder</div>
+                <div class="brand-subtitle">Owner Hosting Panel</div>
+            </div>
+        </a>
+
+        <div class="host-switch-card">
+            <h6><i class="bi bi-house-heart me-1"></i> Hosting Mode</h6>
+            <p>Manage your PG, hostel, rooms, tenants and bookings.</p>
+        </div>
+
+        <a href="{% url 'modelapp:add_property' %}" class="sidebar-add-btn">
+            <i class="bi bi-plus-lg"></i>
+            <span>Add New Property</span>
+        </a>
+
+        <div class="nav-section-title">Main</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'modelapp:owner_dashboard' %}" class="{% if request.resolver_match.url_name == 'owner_dashboard' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-grid-1x2-fill"></i></span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:owner_properties' %}" class="{% if request.resolver_match.url_name == 'owner_properties' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-houses-fill"></i></span>
+                    <span class="nav-label">My Properties</span>
+                    {% if total_properties %}
+                        <span class="nav-badge">{{ total_properties }}</span>
+                    {% endif %}
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:owner_bookings' %}" class="{% if request.resolver_match.url_name == 'owner_bookings' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-calendar-check-fill"></i></span>
+                    <span class="nav-label">Bookings</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:owner_tenants' %}" class="{% if request.resolver_match.url_name == 'owner_tenants' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+                    <span class="nav-label">Tenant Manager</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-section-title">Business</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'modelapp:owner_earnings' %}" class="{% if request.resolver_match.url_name == 'owner_earnings' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-currency-rupee"></i></span>
+                    <span class="nav-label">Earnings</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:owner_analytics' %}" class="{% if request.resolver_match.url_name == 'owner_analytics' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-bar-chart-line-fill"></i></span>
+                    <span class="nav-label">Analytics</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:owner_ai_insights' %}" class="{% if request.resolver_match.url_name == 'owner_ai_insights' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-stars"></i></span>
+                    <span class="nav-label">AI Insights</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:owner_reviews' %}" class="{% if request.resolver_match.url_name == 'owner_reviews' %}active{% endif %}">
+                    <span class="nav-icon"><i class="bi bi-star-fill"></i></span>
+                    <span class="nav-label">Reviews</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-section-title">Website</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'modelapp:property_list' %}">
+                    <span class="nav-icon"><i class="bi bi-search-heart"></i></span>
+                    <span class="nav-label">View Website</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'modelapp:logout' %}">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-label">Logout</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                {{ request.user.username|slice:":1"|upper }}
+            </div>
+            <div>
+                <div class="sidebar-user-name">
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </div>
+                <div class="sidebar-user-role">Verified Owner</div>
+            </div>
+        </div>
+
+    </nav>
+
+    <div class="owner-main">
+
+        <header class="owner-topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar()" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <div class="topbar-page-title">{% block page_title %}Owner Panel{% endblock %}</div>
+                    <div class="topbar-breadcrumb">
+                        <a href="{% url 'modelapp:owner_dashboard' %}">Owner</a>
+                        <i class="bi bi-chevron-right"></i>
+                        <span>{% block page_subtitle %}Manage your StayFinder business{% endblock %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-search">
+                <div class="topbar-search-inner">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" id="ownerSearchInput" placeholder="Search properties, bookings, tenants...">
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <a href="{% url 'modelapp:add_property' %}" class="topbar-add-btn">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Add Property</span>
+                </a>
+
+                <div class="dropdown">
+                    <a href="#" class="notif-bell" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell"></i>
+                        {% if unread_count and unread_count > 0 %}
+                            <span class="notif-badge">{{ unread_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-end notification-dropdown">
+                        <div class="notification-head">
+                            <h6>Notifications</h6>
+                            {% if unread_count and unread_count > 0 %}
+                                <span>{{ unread_count }} New</span>
+                            {% else %}
+                                <span>Today</span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{% url 'modelapp:owner_notifications' %}" class="notification-card">
+                            <div class="notification-icon">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div>
+                                <div class="notification-title">New Booking Request</div>
+                                <div class="notification-text">A student may have requested a room booking. Check booking details.</div>
+                                <div class="notification-time">Just now</div>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'modelapp:owner_notifications' %}" class="notification-card">
+                            <div class="notification-icon">
+                                <i class="bi bi-currency-rupee"></i>
+                            </div>
+                            <div>
+                                <div class="notification-title">Payment Update</div>
+                                <div class="notification-text">Track rent, deposit and payment confirmation from your panel.</div>
+                                <div class="notification-time">Today</div>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'modelapp:owner_notifications' %}" class="notification-card">
+                            <div class="notification-icon">
+                                <i class="bi bi-star"></i>
+                            </div>
+                            <div>
+                                <div class="notification-title">New Review Alert</div>
+                                <div class="notification-text">A tenant review can help improve your property ranking.</div>
+                                <div class="notification-time">Recently</div>
+                            </div>
+                        </a>
+
+                        <div class="notification-footer">
+                            <a href="{% url 'modelapp:owner_notifications' %}">
+                                View All Notifications
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <a class="topbar-profile" href="#" data-bs-toggle="dropdown">
+                        <div class="topbar-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                        <span class="topbar-username">{{ request.user.username }}</span>
+                        <span class="topbar-role-pill">Owner</span>
+                        <i class="bi bi-chevron-down small"></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header">Owner Account</h6></li>
+
+                        <li>
+                            <a class="dropdown-item" href="{% url 'modelapp:owner_dashboard' %}">
+                                <i class="bi bi-grid me-2"></i> Dashboard
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{% url 'modelapp:owner_properties' %}">
+                                <i class="bi bi-house me-2"></i> My Properties
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{% url 'modelapp:owner_notifications' %}">
+                                <i class="bi bi-bell me-2"></i> Notifications
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'modelapp:logout' %}">
+                                <i class="bi bi-box-arrow-right me-2"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="owner-content">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <span>{{ message }}</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if request.resolver_match.url_name == 'owner_dashboard' %}
+            <section class="hero-owner-card">
+                <div class="hero-owner-badge">
+                    <i class="bi bi-stars"></i>
+                    StayFinder Host Dashboard
+                </div>
+                <h1>Manage your PG & Hostel like a smart host</h1>
+                <p>
+                    Track properties, bookings, tenants, earnings and AI insights from one beautiful owner panel.
+                </p>
+            </section>
+            {% endif %}
+
+            <div class="page-header-card">
+                <div>
+                    <h1>{% block content_title %}{% block header_title %}{% endblock %}{% endblock %}</h1>
+                    <p class="subtitle">
+                        {% block content_subtitle %}
+                        Real-estate style owner experience for managing PGs and hostels.
+                        {% endblock %}
+                    </p>
+                </div>
+
+                <div class="page-header-actions">
+                    {% block page_actions %}{% endblock %}
+                </div>
+            </div>
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+        <footer class="owner-footer">
+            <small>&copy; 2026 <a href="/">StayFinder</a>. AI Powered PG & Hostel Finder Owner Panel.</small>
+        </footer>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const sidebar = document.getElementById("ownerSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    function toggleSidebar() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("open");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+            closeSidebar();
+        }
+    });
+
+    const searchInput = document.getElementById("ownerSearchInput");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function() {
+            const q = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll("table tbody tr");
+
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
+            });
+        });
+    }
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

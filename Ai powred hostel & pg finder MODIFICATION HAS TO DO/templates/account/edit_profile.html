@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<style>
+    .edit-profile-page {
+        padding: 26px 0 42px;
+        animation: fadeUp 0.8s ease;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes softFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    .profile-hero {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 24px;
+        padding: 26px 22px;
+        margin-bottom: 24px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-hero::before {
+        content: "";
+        position: absolute;
+        top: -45px;
+        right: -45px;
+        width: 150px;
+        height: 150px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+        animation: softFloat 6s ease-in-out infinite;
+    }
+
+    .profile-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -55px;
+        left: -55px;
+        width: 180px;
+        height: 180px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+        animation: softFloat 7s ease-in-out infinite;
+    }
+
+    .profile-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .profile-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .profile-title {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .profile-text {
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        max-width: 680px;
+    }
+
+    .edit-profile-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+        transition: all 0.35s ease;
+    }
+
+    .edit-profile-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.10);
+    }
+
+    .edit-profile-top {
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        padding: 18px 20px;
+    }
+
+    .edit-profile-top h4 {
+        margin: 0 0 4px;
+        font-weight: 800;
+        font-size: 1.18rem;
+    }
+
+    .edit-profile-top p {
+        margin: 0;
+        font-size: 13px;
+        opacity: 0.95;
+    }
+
+    .edit-profile-body {
+        padding: 26px 24px;
+    }
+
+    .profile-preview-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 18px 16px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: 800;
+        box-shadow: 0 10px 24px rgba(79, 70, 229, 0.22);
+    }
+
+    .profile-preview-name {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 3px;
+    }
+
+    .profile-preview-text {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .edit-profile-card form label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .edit-profile-card input,
+    .edit-profile-card textarea,
+    .edit-profile-card select {
+        width: 100%;
+        border-radius: 14px !important;
+        border: 1px solid #dbe2ea !important;
+        background: #f8fafc !important;
+        box-shadow: none !important;
+        padding: 12px 14px !important;
+        font-size: 14px !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .edit-profile-card input:focus,
+    .edit-profile-card textarea:focus,
+    .edit-profile-card select:focus {
+        border-color: #0d6efd !important;
+        background: white !important;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08) !important;
+    }
+
+    .edit-profile-card textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .edit-profile-card .form-text,
+    .edit-profile-card small,
+    .edit-profile-card .text-muted {
+        color: #94a3b8 !important;
+        font-size: 12px !important;
+    }
+
+    .action-btn {
+        border-radius: 14px;
+        padding: 11px 16px;
+        font-weight: 700;
+        transition: all 0.35s ease;
+    }
+
+    .save-btn {
+        border: none;
+        background: linear-gradient(135deg, #16a34a, #22c55e);
+        color: white;
+        box-shadow: 0 10px 20px rgba(34, 197, 94, 0.16);
+    }
+
+    .save-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px rgba(34, 197, 94, 0.22);
+        color: white;
+    }
+
+    .back-btn:hover,
+    .dash-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .bottom-note {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 14px;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 767px) {
+        .profile-title {
+            font-size: 1.4rem;
+        }
+
+        .profile-hero {
+            padding: 22px 16px;
+        }
+
+        .edit-profile-body {
+            padding: 20px 16px;
+        }
+
+        .edit-profile-top {
+            padding: 16px;
+        }
+
+        .profile-avatar {
+            width: 72px;
+            height: 72px;
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="container edit-profile-page">
+
+    <div class="profile-hero">
+        <div class="profile-hero-content">
+            <span class="profile-badge">
+                <i class="bi bi-person-gear me-2"></i>Profile Settings
+            </span>
+            <h1 class="profile-title">Edit Your Profile</h1>
+            <p class="profile-text">
+                Update your personal details so your experience feels more personal, smooth, and helpful across the platform.
+            </p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <div class="edit-profile-card">
+
+                <div class="edit-profile-top">
+                    <h4>Profile Information</h4>
+                    <p>Manage your account details and keep your profile updated.</p>
+                </div>
+
+                <div class="edit-profile-body">
+
+                    <div class="profile-preview-box">
+                        <div class="profile-avatar">
+                            {{ user.username|first|upper }}
+                        </div>
+                        <div class="profile-preview-name">{{ user.username }}</div>
+                        <p class="profile-preview-text">
+                            Keep your information accurate for a better user experience.
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form|crispy }}
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+                            <a href="{% url 'myapp:profile' %}" class="btn btn-outline-secondary action-btn back-btn">
+                                Back to Profile
+                            </a>
+
+                            <a href="{% url 'modelapp:dashboard' %}" class="btn btn-outline-primary action-btn dash-btn">
+                                Dashboard
+                            </a>
+
+                            <button type="submit" class="btn save-btn action-btn">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+
+                    <p class="bottom-note">
+                        Your profile helps personalize your experience on the platform.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

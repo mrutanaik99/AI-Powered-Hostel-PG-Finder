@@ -1,0 +1,706 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}StayFinder Management Panel{% endblock %}
+
+{% block branding %}
+<div class="sf-brand-wrap">
+    <a href="/admin/" class="sf-brand">
+        <div class="sf-logo">S</div>
+        <div>
+            <span>StayFinder</span>
+            <small>Management Panel</small>
+        </div>
+    </a>
+
+    <form class="sf-main-search" method="get" action="/admin/modelapp/property/">
+        <i class="bi bi-search"></i>
+        <input type="text" name="q" placeholder="Search properties, bookings, users...">
+        <button type="submit">Search</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<div class="sf-admin-actions">
+
+    <div class="sf-dropdown">
+        <button type="button" onclick="toggleAdminDropdown(event)">
+            <i class="bi bi-grid"></i> Manage
+            <i class="bi bi-chevron-down"></i>
+        </button>
+
+        <div class="sf-dropdown-menu" id="sfAdminDropdown">
+            <a href="/modelapp/admin-dashboard/">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="/admin/modelapp/property/">
+                <i class="bi bi-building"></i> Properties
+            </a>
+            <a href="/admin/modelapp/booking/">
+                <i class="bi bi-calendar-check"></i> Bookings
+            </a>
+            <a href="/admin/modelapp/userprofile/">
+                <i class="bi bi-people"></i> Users
+            </a>
+            <a href="/modelapp/admin-dashboard/">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </a>
+        </div>
+    </div>
+
+    <a href="/modelapp/notifications/" class="sf-icon-btn" title="Notifications">
+        <i class="bi bi-bell"></i>
+        <span></span>
+    </a>
+
+    <button type="button" class="sf-icon-btn" onclick="toggleAdminTheme()" title="Dark Mode">
+        <i class="bi bi-moon-stars"></i>
+    </button>
+
+    <div class="sf-profile">
+        <button type="button" onclick="toggleProfileMenu(event)">
+            <i class="bi bi-person-circle"></i>
+            Admin
+            <i class="bi bi-chevron-down"></i>
+        </button>
+
+        <div class="sf-profile-menu" id="sfProfileMenu">
+            <a href="/">
+                <i class="bi bi-house"></i> View Website
+            </a>
+            <a href="/admin/password_change/">
+                <i class="bi bi-key"></i> Change Password
+            </a>
+            <a href="/admin/logout/" class="logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+    --sf-primary: #0d6efd;
+    --sf-secondary: #4f46e5;
+    --sf-purple: #7c3aed;
+    --sf-dark: #0f172a;
+    --sf-text: #1e293b;
+    --sf-muted: #64748b;
+    --sf-bg: #f8fafc;
+    --sf-border: #e2e8f0;
+    --sf-white: #ffffff;
+}
+
+body {
+    margin: 0 !important;
+    font-family: Arial, sans-serif !important;
+    background: linear-gradient(135deg, #eef2ff, #f8fafc, #ecfeff) !important;
+    color: var(--sf-text) !important;
+    animation: sfPageFade 0.8s ease-in-out;
+}
+
+@keyframes sfPageFade {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#nav-sidebar,
+.toggle-nav-sidebar,
+#user-tools {
+    display: none !important;
+}
+
+.main.shifted > #nav-sidebar + .content,
+.main > #nav-sidebar + .content {
+    margin-left: 0 !important;
+    max-width: 100% !important;
+}
+
+#header {
+    background: rgba(255,255,255,0.96) !important;
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--sf-border);
+    box-shadow: 0 10px 35px rgba(15,23,42,0.08);
+    padding: 18px 38px !important;
+    min-height: 105px !important;
+    height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 25px;
+    animation: sfNavbarDrop 0.8s ease;
+}
+
+@keyframes sfNavbarDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#branding {
+    flex: 1 !important;
+}
+
+.sf-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    width: 100%;
+}
+
+.sf-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--sf-dark) !important;
+    text-decoration: none !important;
+    min-width: 310px;
+}
+
+.sf-brand span {
+    font-size: 1.55rem;
+    font-weight: 800;
+    display: block;
+    line-height: 1.1;
+}
+
+.sf-brand small {
+    color: var(--sf-muted);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.sf-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sf-primary), var(--sf-secondary));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(13,110,253,0.35);
+    animation: sfLogoPulse 2.5s infinite ease-in-out;
+}
+
+@keyframes sfLogoPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 25px rgba(13,110,253,0.35);
+    }
+    50% {
+        transform: scale(1.06);
+        box-shadow: 0 15px 35px rgba(79,70,229,0.45);
+    }
+}
+
+.sf-main-search {
+    flex: 1;
+    max-width: 720px;
+    height: 58px;
+    background: white;
+    border: 1px solid var(--sf-border);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 0 18px;
+    box-shadow: 0 12px 35px rgba(15,23,42,0.06);
+    transition: all 0.35s ease;
+}
+
+.sf-main-search:hover,
+.sf-main-search:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 45px rgba(13,110,253,0.16);
+    border-color: rgba(13,110,253,0.4);
+}
+
+.sf-main-search i {
+    color: var(--sf-primary);
+    font-size: 20px;
+}
+
+.sf-main-search input {
+    flex: 1;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    font-size: 15px;
+    color: var(--sf-text) !important;
+}
+
+.sf-main-search button {
+    height: 42px;
+    border: none;
+    border-radius: 14px;
+    padding: 0 22px;
+    background: linear-gradient(135deg, var(--sf-primary), var(--sf-secondary));
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.35s ease;
+}
+
+.sf-main-search button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(13,110,253,0.35);
+}
+
+.sf-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sf-dropdown,
+.sf-profile {
+    position: relative;
+}
+
+.sf-dropdown > button,
+.sf-profile > button {
+    height: 44px;
+    border: 1px solid var(--sf-border);
+    background: white;
+    color: var(--sf-dark);
+    border-radius: 50px;
+    padding: 0 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+}
+
+.sf-dropdown > button:hover,
+.sf-profile > button:hover {
+    background: #eff6ff;
+    color: var(--sf-primary);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(15,23,42,0.08);
+}
+
+.sf-dropdown-menu,
+.sf-profile-menu {
+    position: absolute;
+    right: 0;
+    top: 58px;
+    width: 260px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 24px 55px rgba(15,23,42,0.15);
+    border: 1px solid #eef2f7;
+    padding: 10px;
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 9999;
+}
+
+.sf-dropdown-menu.open,
+.sf-profile-menu.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.sf-dropdown-menu a,
+.sf-profile-menu a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    color: var(--sf-text) !important;
+    text-decoration: none !important;
+    font-weight: 800;
+    transition: all 0.3s ease;
+}
+
+.sf-dropdown-menu a:hover,
+.sf-profile-menu a:hover {
+    background: linear-gradient(135deg, #eff6ff, #eef2ff);
+    color: var(--sf-primary) !important;
+    transform: translateX(6px);
+}
+
+.sf-profile-menu .logout {
+    color: #ef4444 !important;
+}
+
+.sf-icon-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid var(--sf-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sf-dark) !important;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: all 0.35s ease;
+}
+
+.sf-icon-btn:hover {
+    background: #eff6ff;
+    color: var(--sf-primary) !important;
+    transform: translateY(-3px) rotate(5deg);
+    box-shadow: 0 12px 25px rgba(15,23,42,0.08);
+}
+
+.sf-icon-btn span {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 9px;
+    height: 9px;
+    background: #ef4444;
+    border-radius: 50%;
+    animation: sfNotifyPulse 1.5s infinite;
+}
+
+@keyframes sfNotifyPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239,68,68,0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(239,68,68,0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(239,68,68,0);
+    }
+}
+
+#container,
+.main,
+.content,
+#content-main {
+    background: transparent !important;
+}
+
+#content {
+    margin-left: 0 !important;
+    padding: 36px 42px !important;
+    max-width: 1320px !important;
+    animation: sfContentSlide 0.9s ease;
+}
+
+@keyframes sfContentSlide {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#content h1 {
+    color: var(--sf-dark) !important;
+    font-size: 2rem !important;
+    font-weight: 800 !important;
+}
+
+.breadcrumbs {
+    background: rgba(255,255,255,0.9) !important;
+    border: 1px solid var(--sf-border) !important;
+    border-radius: 18px !important;
+    margin: 24px 42px 0 !important;
+    padding: 13px 18px !important;
+    color: var(--sf-muted) !important;
+    animation: sfBreadcrumbSlide 0.8s ease;
+}
+
+@keyframes sfBreadcrumbSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.module,
+#content-related {
+    background: rgba(255,255,255,0.95) !important;
+    backdrop-filter: blur(14px);
+    border-radius: 24px !important;
+    border: 1px solid #eef2f7 !important;
+    box-shadow: 0 12px 35px rgba(15,23,42,0.07) !important;
+    overflow: hidden !important;
+    animation: sfCardUp 0.85s ease;
+    transition: all 0.35s ease;
+}
+
+.module:hover,
+#content-related:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 48px rgba(15,23,42,0.13) !important;
+}
+
+@keyframes sfCardUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.module h2,
+.module caption,
+#content-related h2 {
+    background: linear-gradient(135deg, var(--sf-primary), var(--sf-secondary)) !important;
+    color: white !important;
+    padding: 16px 20px !important;
+    font-weight: 800 !important;
+}
+
+td,
+th {
+    padding: 14px 16px !important;
+    border-bottom: 1px solid #eef2f7 !important;
+}
+
+tbody tr {
+    transition: all 0.3s ease;
+}
+
+tbody tr:hover {
+    background: #eff6ff !important;
+    transform: scale(1.005);
+}
+
+a {
+    color: var(--sf-primary) !important;
+    text-decoration: none !important;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: var(--sf-secondary) !important;
+}
+
+.button,
+input[type="submit"],
+.submit-row input,
+.object-tools a {
+    background: linear-gradient(135deg, var(--sf-primary), var(--sf-secondary)) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 50px !important;
+    padding: 10px 20px !important;
+    font-weight: 800 !important;
+    transition: all 0.35s ease !important;
+    box-shadow: 0 10px 25px rgba(13,110,253,0.22);
+}
+
+.button:hover,
+input[type="submit"]:hover,
+.submit-row input:hover,
+.object-tools a:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 15px 35px rgba(13,110,253,0.35);
+}
+
+#changelist,
+#changelist .results {
+    background: transparent !important;
+}
+
+#changelist-search {
+    background: white !important;
+    padding: 18px !important;
+    border-radius: 22px !important;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.08);
+    animation: sfSearchDrop 0.8s ease;
+}
+
+@keyframes sfSearchDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#changelist-filter {
+    background: white !important;
+    border-radius: 24px !important;
+    box-shadow: 0 12px 35px rgba(15,23,42,0.08);
+    animation: sfFilterSlide 0.8s ease;
+}
+
+@keyframes sfFilterSlide {
+    from {
+        opacity: 0;
+        transform: translateX(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+input,
+select,
+textarea {
+    border-radius: 14px !important;
+    border: 1px solid var(--sf-border) !important;
+    transition: all 0.3s ease !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none !important;
+    border-color: var(--sf-primary) !important;
+    box-shadow: 0 0 0 4px rgba(13,110,253,0.14) !important;
+}
+
+body.sf-dark-mode {
+    --sf-bg: #0f172a;
+    --sf-text: #e5e7eb;
+    --sf-dark: #ffffff;
+    --sf-muted: #cbd5e1;
+    --sf-border: rgba(255,255,255,0.12);
+    background: linear-gradient(135deg, #020617, #0f172a, #1e1b4b) !important;
+}
+
+body.sf-dark-mode #header,
+body.sf-dark-mode .module,
+body.sf-dark-mode #content-related,
+body.sf-dark-mode .sf-main-search,
+body.sf-dark-mode .sf-dropdown > button,
+body.sf-dark-mode .sf-profile > button,
+body.sf-dark-mode .sf-icon-btn,
+body.sf-dark-mode .sf-dropdown-menu,
+body.sf-dark-mode .sf-profile-menu,
+body.sf-dark-mode .breadcrumbs,
+body.sf-dark-mode #changelist-search,
+body.sf-dark-mode #changelist-filter {
+    background: rgba(30,41,59,0.96) !important;
+    color: white !important;
+}
+
+body.sf-dark-mode td,
+body.sf-dark-mode th,
+body.sf-dark-mode label,
+body.sf-dark-mode .sf-dropdown-menu a,
+body.sf-dark-mode .sf-profile-menu a,
+body.sf-dark-mode .sf-main-search input {
+    color: white !important;
+}
+
+@media(max-width: 1100px) {
+    #header {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .sf-brand-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sf-main-search {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .sf-admin-actions {
+        flex-wrap: wrap;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+
+<script>
+function toggleAdminDropdown(event) {
+    event.stopPropagation();
+
+    const adminDropdown = document.getElementById("sfAdminDropdown");
+    const profileMenu = document.getElementById("sfProfileMenu");
+
+    adminDropdown.classList.toggle("open");
+    profileMenu.classList.remove("open");
+}
+
+function toggleProfileMenu(event) {
+    event.stopPropagation();
+
+    const profileMenu = document.getElementById("sfProfileMenu");
+    const adminDropdown = document.getElementById("sfAdminDropdown");
+
+    profileMenu.classList.toggle("open");
+    adminDropdown.classList.remove("open");
+}
+
+function toggleAdminTheme() {
+    document.body.classList.toggle("sf-dark-mode");
+
+    if (document.body.classList.contains("sf-dark-mode")) {
+        localStorage.setItem("sfAdminTheme", "dark");
+    } else {
+        localStorage.setItem("sfAdminTheme", "light");
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (localStorage.getItem("sfAdminTheme") === "dark") {
+        document.body.classList.add("sf-dark-mode");
+    }
+
+    document.addEventListener("click", function () {
+        const adminDropdown = document.getElementById("sfAdminDropdown");
+        const profileMenu = document.getElementById("sfProfileMenu");
+
+        if (adminDropdown) {
+            adminDropdown.classList.remove("open");
+        }
+
+        if (profileMenu) {
+            profileMenu.classList.remove("open");
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+django
+django-widget-tweaks
+django-crispy-forms
+crispy-bootstrap5
+django-jazzmin
+pillow
+pandas
+joblib
+matplotlib
+
+opencv-python
+numpy
+tensorflow==2.12
+keras==2.12
+scikit-learn

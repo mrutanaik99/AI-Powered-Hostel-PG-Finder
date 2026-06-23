@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .history-page {
+        padding: 24px 0 40px;
+        animation: fadeUp 0.7s ease;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes softFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    .history-header {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 24px;
+        padding: 24px 22px;
+        margin-bottom: 24px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .history-header::before {
+        content: "";
+        position: absolute;
+        top: -35px;
+        right: -35px;
+        width: 130px;
+        height: 130px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+        animation: softFloat 6s ease-in-out infinite;
+    }
+
+    .history-header::after {
+        content: "";
+        position: absolute;
+        bottom: -45px;
+        left: -45px;
+        width: 160px;
+        height: 160px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+        animation: softFloat 7s ease-in-out infinite;
+    }
+
+    .history-header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .history-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .history-title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .history-subtext {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .history-card {
+        background: white;
+        border-radius: 22px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+        overflow: hidden;
+        transition: all 0.35s ease;
+        height: 100%;
+    }
+
+    .history-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10);
+    }
+
+    .history-img-wrap {
+        position: relative;
+        height: 190px;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+    .history-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+        display: block;
+    }
+
+    .history-card:hover .history-img {
+        transform: scale(1.05);
+    }
+
+    .ai-badge {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 7px 11px;
+        border-radius: 50px;
+        box-shadow: 0 10px 18px rgba(79, 70, 229, 0.20);
+    }
+
+    .viewed-time {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #334155;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 7px 10px;
+        border-radius: 50px;
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .history-body {
+        padding: 16px;
+    }
+
+    .history-name {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .history-location {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .history-price {
+        color: #0d6efd;
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .history-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .meta-pill {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 6px 10px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .history-btn {
+        display: inline-block;
+        border-radius: 50px;
+        font-weight: 700;
+        padding: 8px 15px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        border: none;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .history-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 20px rgba(79, 70, 229, 0.2);
+        color: white;
+    }
+
+    .empty-box {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 20px;
+        padding: 26px;
+        text-align: center;
+        color: #64748b;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (max-width: 767px) {
+        .history-title {
+            font-size: 1.35rem;
+        }
+
+        .history-img-wrap {
+            height: 175px;
+        }
+
+        .history-header {
+            padding: 20px 16px;
+        }
+    }
+</style>
+
+<div class="container history-page">
+
+    <div class="history-header">
+        <div class="history-header-content">
+            <span class="history-badge">
+                <i class="bi bi-clock-history me-2"></i>Recent History
+            </span>
+            <h2 class="history-title">🕘 Recently Viewed Properties</h2>
+            <p class="history-subtext">
+                Quickly revisit the stays you explored earlier with smart suggestions and recent activity.
+            </p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for p in properties %}
+        <div class="col-md-6 col-lg-4">
+            <div class="history-card">
+
+                <div class="history-img-wrap">
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}" class="history-img" alt="{{ p.name }}">
+                    {% else %}
+                        <img src="{% static 'images/default-property.jpg' %}" class="history-img" alt="Property">
+                    {% endif %}
+
+                    <span class="ai-badge">AI Match</span>
+
+                    {% if p.viewed_at %}
+                        <span class="viewed-time">
+                            {{ p.viewed_at|timesince }} ago
+                        </span>
+                    {% else %}
+                        <span class="viewed-time">Recently viewed</span>
+                    {% endif %}
+                </div>
+
+                <div class="history-body">
+                    <h5 class="history-name">{{ p.name }}</h5>
+
+                    <div class="history-location">
+                        <i class="bi bi-geo-alt me-1"></i>{{ p.location }}
+                    </div>
+
+                    <div class="history-price">₹{{ p.price }}/month</div>
+
+                    <div class="history-meta">
+                        {% if p.wifi %}<span class="meta-pill">WiFi</span>{% endif %}
+                        {% if p.food %}<span class="meta-pill">Food</span>{% endif %}
+                        {% if p.ac %}<span class="meta-pill">AC</span>{% endif %}
+                        <span class="meta-pill">Viewed</span>
+                    </div>
+
+                    <a href="{% url 'modelapp:property_detail' p.id %}" class="history-btn">
+                        View Again
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="empty-box">
+                No recently viewed properties yet.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

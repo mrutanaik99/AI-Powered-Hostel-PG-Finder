@@ -1,0 +1,333 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+
+<style>
+.sf-admin-hero{
+    position:relative;
+    border-radius:32px;
+    overflow:hidden;
+    padding:55px 45px;
+    margin-bottom:35px;
+    background:
+        linear-gradient(rgba(15,23,42,0.62),rgba(15,23,42,0.68)),
+        url("https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+    color:white;
+    box-shadow:0 25px 55px rgba(15,23,42,0.18);
+}
+
+.sf-admin-badge{
+    display:inline-block;
+    background:rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.22);
+    backdrop-filter:blur(12px);
+    border-radius:50px;
+    padding:8px 16px;
+    margin-bottom:18px;
+    font-weight:700;
+}
+
+.sf-admin-hero h1{
+    color:white !important;
+    font-size:2.8rem !important;
+    font-weight:800 !important;
+    line-height:1.15;
+    margin-bottom:14px;
+}
+
+.sf-admin-hero h1 span{
+    color:#93c5fd;
+}
+
+.sf-admin-hero p{
+    max-width:760px;
+    color:rgba(255,255,255,0.88);
+    font-size:1.05rem;
+}
+
+.sf-admin-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:24px;
+}
+
+.sf-btn-light{
+    background:white !important;
+    color:#0d6efd !important;
+    border-radius:50px;
+    padding:10px 20px;
+    font-weight:800;
+    text-decoration:none !important;
+}
+
+.sf-btn-gradient{
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    color:white !important;
+    border-radius:50px;
+    padding:10px 20px;
+    font-weight:800;
+    text-decoration:none !important;
+}
+
+.sf-stat-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:35px;
+}
+
+.sf-stat-card{
+    background:white;
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 12px 35px rgba(15,23,42,0.07);
+    border:1px solid #eef2f7;
+    transition:0.35s;
+}
+
+.sf-stat-card:hover{
+    transform:translateY(-6px);
+}
+
+.sf-stat-icon{
+    width:54px;
+    height:54px;
+    border-radius:18px;
+    background:linear-gradient(135deg,#dbeafe,#ede9fe);
+    color:#2563eb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    margin-bottom:14px;
+}
+
+.sf-stat-card h3{
+    font-size:1.8rem;
+    font-weight:800;
+    color:#0f172a;
+    margin:0;
+}
+
+.sf-stat-card p{
+    color:#64748b;
+    margin:4px 0 0;
+}
+
+.sf-admin-layout{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:28px;
+}
+
+.sf-app-card{
+    background:white;
+    border-radius:24px;
+    box-shadow:0 12px 35px rgba(15,23,42,0.07);
+    border:1px solid #eef2f7;
+    overflow:hidden;
+    margin-bottom:24px;
+}
+
+.sf-app-title{
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    color:white;
+    padding:16px 20px;
+    font-weight:800;
+}
+
+.sf-model-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 20px;
+    border-bottom:1px solid #eef2f7;
+}
+
+.sf-model-row:hover{
+    background:#eff6ff;
+}
+
+.sf-model-name{
+    color:#0f172a;
+    font-weight:800;
+    text-decoration:none !important;
+}
+
+.sf-model-actions{
+    display:flex;
+    gap:10px;
+}
+
+.sf-action{
+    border-radius:50px;
+    padding:7px 13px;
+    font-size:13px;
+    font-weight:800;
+    color:white !important;
+    background:linear-gradient(135deg,#0d6efd,#4f46e5);
+    text-decoration:none !important;
+}
+
+.sf-recent-card{
+    background:white;
+    border-radius:24px;
+    padding:22px;
+    box-shadow:0 12px 35px rgba(15,23,42,0.07);
+    border:1px solid #eef2f7;
+}
+
+.sf-recent-card h2{
+    color:#0f172a !important;
+    font-weight:800;
+    font-size:1.3rem;
+}
+
+.sf-recent-card li{
+    margin-bottom:12px;
+    color:#64748b;
+}
+
+@media(max-width:900px){
+    .sf-stat-grid,
+    .sf-admin-layout{
+        grid-template-columns:1fr;
+    }
+
+    .sf-admin-hero h1{
+        font-size:2rem !important;
+    }
+}
+</style>
+
+<div class="sf-admin-hero">
+    <div class="sf-admin-badge">
+        <i class="bi bi-speedometer2"></i> StayFinder Management Panel
+    </div>
+
+    <h1>Manage <span>StayFinder</span><br>with Smart Admin Control</h1>
+
+    <p>
+        Control properties, bookings, users, reviews, notifications, and listing
+        management from one professional dashboard.
+    </p>
+
+    <div class="sf-admin-actions">
+        <a href="/modelapp/admin-dashboard/" class="sf-btn-gradient">
+            <i class="bi bi-speedometer2"></i> Open Admin Dashboard
+        </a>
+
+        <a href="/" class="sf-btn-light">
+            <i class="bi bi-house"></i> View Website
+        </a>
+    </div>
+</div>
+
+<div class="sf-stat-grid">
+    <div class="sf-stat-card">
+        <div class="sf-stat-icon">
+            <i class="bi bi-building"></i>
+        </div>
+        <h3>{{ app_list|length }}</h3>
+        <p>App Sections</p>
+    </div>
+
+    <div class="sf-stat-card">
+        <div class="sf-stat-icon">
+            <i class="bi bi-database"></i>
+        </div>
+        <h3>Data</h3>
+        <p>Property Records</p>
+    </div>
+
+    <div class="sf-stat-card">
+        <div class="sf-stat-icon">
+            <i class="bi bi-shield-check"></i>
+        </div>
+        <h3>Safe</h3>
+        <p>Admin Controls</p>
+    </div>
+
+    <div class="sf-stat-card">
+        <div class="sf-stat-icon">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <h3>Live</h3>
+        <p>Admin Monitoring</p>
+    </div>
+</div>
+
+<div class="sf-admin-layout">
+    <div>
+        {% if app_list %}
+            {% for app in app_list %}
+            <div class="sf-app-card">
+                <div class="sf-app-title">
+                    {{ app.name }}
+                </div>
+
+                {% for model in app.models %}
+                <div class="sf-model-row">
+                    <div>
+                        {% if model.admin_url %}
+                            <a href="{{ model.admin_url }}" class="sf-model-name">
+                                {{ model.name }}
+                            </a>
+                        {% else %}
+                            <span class="sf-model-name">
+                                {{ model.name }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="sf-model-actions">
+                        {% if model.add_url %}
+                            <a href="{{ model.add_url }}" class="sf-action">
+                                <i class="bi bi-plus"></i> Add
+                            </a>
+                        {% endif %}
+
+                        {% if model.admin_url %}
+                            <a href="{{ model.admin_url }}" class="sf-action">
+                                <i class="bi bi-pencil"></i> Manage
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No apps available.</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="sf-recent-card">
+            <h2>
+                <i class="bi bi-clock-history"></i> Recent Actions
+            </h2>
+
+            {% load log %}
+            {% get_admin_log 8 as admin_log for_user user %}
+
+            {% if not admin_log %}
+                <p>No recent actions.</p>
+            {% else %}
+                <ul>
+                    {% for entry in admin_log %}
+                    <li>
+                        {{ entry.object_repr }}
+                        <br>
+                        <small>{{ entry.content_type }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

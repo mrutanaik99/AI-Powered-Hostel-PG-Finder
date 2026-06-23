@@ -1,0 +1,54 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Add Tenant - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Add New Tenant{% endblock %}
+{% block page_subtitle %}Register a new tenant for your property{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="stat-card">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <h5 class="mb-3" style="color: #333;">
+                        <i class="fas fa-user-plus"></i> Tenant Information
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Property *</label>
+                        <select name="property" class="form-control" required>
+                            <option value="">-- Choose a property --</option>
+                            {% for prop in properties %}
+                                <option value="{{ prop.id }}">{{ prop.name }} ({{ prop.city }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="alert alert-danger mt-2">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Tenant
+                        </button>
+                        <a href="{% url 'modelapp:owner_tenants' %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

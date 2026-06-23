@@ -1,0 +1,812 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+    .login-page {
+        padding-top: 24px;
+        padding-bottom: 40px;
+        overflow-x: hidden;
+    }
+
+    .login-hero {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 28px;
+        padding: 28px 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+        animation-delay: 0.1s;
+    }
+
+    .login-hero::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 160px;
+        height: 160px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+        transition: transform 1s ease-out;
+    }
+
+    .login-hero:hover::before {
+        transform: scale(1.2);
+    }
+
+    .login-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -45px;
+        left: -45px;
+        width: 190px;
+        height: 190px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+    }
+
+    .login-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .login-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .login-title {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .login-text {
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        max-width: 680px;
+    }
+
+    .login-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .login-left {
+        min-width: 0;
+        animation-delay: 0.2s;
+    }
+
+    .login-right {
+        position: sticky;
+        top: 90px;
+        animation-delay: 0.3s;
+    }
+
+    .form-card, .info-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .form-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1);
+    }
+
+    .form-card {
+        padding: 24px;
+        max-width: 560px;
+    }
+
+    .info-card {
+        padding: 22px;
+    }
+
+    .form-head {
+        margin-bottom: 20px;
+    }
+
+    .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .brand-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 800;
+        box-shadow: 0 10px 20px rgba(13, 110, 253, 0.2);
+    }
+
+    .brand-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0;
+    }
+
+    .brand-tagline {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .form-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .form-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .greeting-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+    }
+
+    .greeting-title {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+
+    .greeting-sub {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .form-card input,
+    .form-card select,
+    .form-card textarea {
+        border-radius: 14px !important;
+        border: 1px solid #dbe2ea !important;
+        padding: 11px 14px !important;
+        font-size: 14px !important;
+        box-shadow: none !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .form-card input:focus,
+    .form-card select:focus,
+    .form-card textarea:focus {
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.12) !important;
+        transform: scale(1.01);
+    }
+
+    .form-card label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .role-box {
+        margin-top: 14px;
+        margin-bottom: 18px;
+    }
+
+    .role-title {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .role-switch {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        background: #1e47d0;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 5px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .role-slider {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        width: calc(33.333% - 4px);
+        height: calc(100% - 10px);
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        border-radius: 12px;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.20);
+        z-index: 1;
+    }
+
+    .role-option {
+        position: relative;
+        z-index: 2;
+    }
+
+    .role-option input {
+        display: none;
+    }
+
+    .role-option label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 11px 8px;
+        margin: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+        transition: color 0.3s ease, transform 0.3s ease;
+        user-select: none;
+        text-align: center;
+    }
+
+    .role-option label i {
+        font-size: 14px;
+    }
+
+    #role_user:checked ~ .role-slider {
+        transform: translateX(0%);
+    }
+
+    #role_owner:checked ~ .role-slider {
+        transform: translateX(100%);
+    }
+
+    #role_admin:checked ~ .role-slider {
+        transform: translateX(200%);
+    }
+
+    #role_user:checked + label,
+    #role_owner:checked + label,
+    #role_admin:checked + label {
+        color: white;
+    }
+
+    .selected-role-text {
+        margin-top: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        transition: all 0.3s ease;
+    }
+
+    .login-btn {
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        font-weight: 800;
+        padding: 12px 16px;
+        font-size: 14px;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(79, 70, 229, 0.25);
+        filter: brightness(1.1);
+    }
+
+    .error-box {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 14px;
+        margin-top: 16px;
+        text-align: center;
+        font-weight: 600;
+        animation: shakeX 0.5s;
+    }
+
+    .link-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+        font-size: 14px;
+    }
+
+    .link-row a,
+    .signup-link-box a {
+        text-decoration: none;
+        font-weight: 700;
+        color: #0d6efd;
+    }
+
+    .signup-link-box {
+        text-align: center;
+        margin-top: 18px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .info-price {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #0d6efd;
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .info-sub {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-bottom: 16px;
+    }
+
+    .info-note {
+        background: #eef2ff;
+        border: 1px solid #dbeafe;
+        color: #4338ca;
+        border-radius: 14px;
+        padding: 10px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 16px;
+    }
+
+    .benefit-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #94a3b8;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .benefit-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .benefit-item {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 14px;
+        transition: padding-left 0.3s ease;
+    }
+
+    .benefit-item:hover {
+        padding-left: 5px;
+    }
+
+    .benefit-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        background: #eef2ff;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 15px;
+    }
+
+    .benefit-item strong {
+        color: #0f172a;
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .progress-top {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        width: 0%;
+        background: linear-gradient(90deg, #0d6efd, #4dabf7, #4f46e5);
+        z-index: 9999;
+        transition: width 0.4s cubic-bezier(0.1, 0.7, 1.0, 0.1);
+    }
+
+    .password-wrap {
+        position: relative;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #64748b;
+        font-size: 15px;
+        z-index: 3;
+        transition: color 0.2s;
+    }
+
+    .password-toggle:hover {
+        color: #0d6efd;
+    }
+
+    @media (max-width: 991px) {
+        .login-grid {
+            grid-template-columns: 1fr;
+        }
+        .login-right {
+            position: static;
+        }
+        .form-card {
+            max-width: 100%;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .role-switch {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .role-slider {
+            display: none;
+        }
+
+        .role-option label {
+            background: #eef2ff;
+            color: #475569 !important;
+            border: 1px solid #dbeafe;
+        }
+
+        #role_user:checked + label,
+        #role_owner:checked + label,
+        #role_admin:checked + label {
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: white !important;
+        }
+    }
+</style>
+
+<div id="progressBar" class="progress-top"></div>
+
+<div class="container login-page">
+
+    <div class="login-hero animate__animated animate__fadeInDown">
+        <div class="login-hero-content">
+            <span class="login-badge">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            </span>
+            <h1 class="login-title">Welcome back to StayFinder</h1>
+            <p class="login-text">
+                Login to continue exploring hostels and PGs, save wishlist items, manage bookings,
+                access your owner panel, or open admin dashboard.
+            </p>
+        </div>
+    </div>
+
+    <div class="login-grid">
+        <div class="login-left animate__animated animate__fadeInLeft">
+            <div class="form-card">
+                <div class="form-head">
+                    <div class="brand-row">
+                        <div class="brand-logo">S</div>
+                        <div>
+                            <p class="brand-name">StayFinder</p>
+                            <p class="brand-tagline">Smart way to find your perfect stay</p>
+                        </div>
+                    </div>
+                    <h2 class="form-title">Login to your account</h2>
+                    <p class="form-subtitle">Access your dashboard based on your account type.</p>
+                </div>
+
+                <div class="greeting-box">
+                    <div class="greeting-title" id="greeting"></div>
+                    <p class="greeting-sub">Login to continue your StayFinder journey.</p>
+                </div>
+
+                <form method="post" id="loginForm" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="role-box">
+                        <span class="role-title">Login As</span>
+
+                        <div class="role-switch">
+                            <div class="role-option">
+                                <input type="radio" name="login_role" id="role_user" value="user" checked>
+                                <label for="role_user">
+                                    <i class="bi bi-person"></i>
+                                    User
+                                </label>
+                            </div>
+
+                            <div class="role-option">
+                                <input type="radio" name="login_role" id="role_owner" value="owner">
+                                <label for="role_owner">
+                                    <i class="bi bi-building"></i>
+                                    Owner
+                                </label>
+                            </div>
+
+                            <div class="role-option">
+                                <input type="radio" name="login_role" id="role_admin" value="admin">
+                                <label for="role_admin">
+                                    <i class="bi bi-shield-lock"></i>
+                                    Admin
+                                </label>
+                            </div>
+
+                            <div class="role-slider"></div>
+                        </div>
+
+                        <div class="selected-role-text" id="selectedRoleText">
+                            You are logging in as User
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <button type="submit" id="loginBtn" class="login-btn">
+                            <span id="btnText">Login as User</span>
+                            <span id="spinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                        </button>
+                    </div>
+                </form>
+
+                {% if form.errors %}
+                <div class="error-box animate__animated animate__shakeX">
+                    Invalid username/email or password.
+                </div>
+                {% endif %}
+
+                <div class="link-row">
+                    <a href="{% url 'myapp:password_reset' %}">Forgot Password?</a>
+                </div>
+
+                <div class="signup-link-box">
+                    New here?
+                    <a href="{% url 'myapp:signup' %}">Create Account</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-right animate__animated animate__fadeInRight">
+            <div class="info-card">
+                <div class="info-price">Welcome Back</div>
+                <div class="info-sub">Access your StayFinder account</div>
+
+                <div class="info-note" id="roleNote">
+                    🔐 User login opens your personal dashboard.
+                </div>
+
+                <div class="benefit-title">After login</div>
+
+                <div class="benefit-list" id="benefitList">
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="bi bi-heart"></i></div>
+                        <div>
+                            <strong>Open your wishlist</strong>
+                            View the hostels and PGs you saved earlier.
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="bi bi-clock-history"></i></div>
+                        <div>
+                            <strong>See your activity</strong>
+                            Continue checking the properties you explored before.
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="bi bi-house-check"></i></div>
+                        <div>
+                            <strong>Book with ease</strong>
+                            Manage bookings and stay details quickly.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("loginForm");
+    const btn = document.getElementById("loginBtn");
+    const spinner = document.getElementById("spinner");
+    const text = document.getElementById("btnText");
+    const progress = document.getElementById("progressBar");
+    const greeting = document.getElementById("greeting");
+    const roleUser = document.getElementById("role_user");
+    const roleOwner = document.getElementById("role_owner");
+    const roleAdmin = document.getElementById("role_admin");
+    const selectedRoleText = document.getElementById("selectedRoleText");
+    const roleNote = document.getElementById("roleNote");
+    const benefitList = document.getElementById("benefitList");
+
+    function updateRoleUI() {
+        if (roleAdmin.checked) {
+            selectedRoleText.innerText = "You are logging in as Admin";
+            text.innerText = "Login as Admin";
+            roleNote.innerHTML = "🛡️ Admin login opens the admin dashboard.";
+            benefitList.innerHTML = `
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-speedometer2"></i></div>
+                    <div>
+                        <strong>Open admin dashboard</strong>
+                        Manage the whole StayFinder system quickly.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-people"></i></div>
+                    <div>
+                        <strong>Manage users</strong>
+                        Check users, owners, and verification status.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-building-check"></i></div>
+                    <div>
+                        <strong>Review properties</strong>
+                        Approve and monitor property listings.
+                    </div>
+                </div>
+            `;
+        } else if (roleOwner.checked) {
+            selectedRoleText.innerText = "You are logging in as Owner";
+            text.innerText = "Login as Owner";
+            roleNote.innerHTML = "🏢 Owner login opens your owner panel.";
+            benefitList.innerHTML = `
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-building"></i></div>
+                    <div>
+                        <strong>Manage properties</strong>
+                        Add, update, and remove your PG or hostel listings.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-calendar-check"></i></div>
+                    <div>
+                        <strong>Check bookings</strong>
+                        View booking requests and customer details.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-bar-chart"></i></div>
+                    <div>
+                        <strong>Track your panel</strong>
+                        See room status and listing performance.
+                    </div>
+                </div>
+            `;
+        } else {
+            selectedRoleText.innerText = "You are logging in as User";
+            text.innerText = "Login as User";
+            roleNote.innerHTML = "🔐 User login opens your personal dashboard.";
+            benefitList.innerHTML = `
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-heart"></i></div>
+                    <div>
+                        <strong>Open your wishlist</strong>
+                        View the hostels and PGs you saved earlier.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-clock-history"></i></div>
+                    <div>
+                        <strong>See your activity</strong>
+                        Continue checking the properties you explored before.
+                    </div>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="bi bi-house-check"></i></div>
+                    <div>
+                        <strong>Book with ease</strong>
+                        Manage bookings and stay details quickly.
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    roleUser.addEventListener("change", updateRoleUI);
+    roleOwner.addEventListener("change", updateRoleUI);
+    roleAdmin.addEventListener("change", updateRoleUI);
+
+    form.addEventListener("submit", function () {
+        spinner.classList.remove("d-none");
+        btn.disabled = true;
+
+        if (roleAdmin.checked) {
+            text.innerText = "Logging in as Admin...";
+        } else if (roleOwner.checked) {
+            text.innerText = "Logging in as Owner...";
+        } else {
+            text.innerText = "Logging in as User...";
+        }
+
+        progress.style.width = "40%";
+        setTimeout(() => { progress.style.width = "75%"; }, 300);
+        setTimeout(() => { progress.style.width = "95%"; }, 800);
+    });
+
+    document.querySelectorAll("input[type='password']").forEach(input => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "password-wrap";
+
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const toggle = document.createElement("span");
+        toggle.className = "password-toggle";
+        toggle.innerHTML = '<i class="bi bi-eye"></i>';
+        wrapper.appendChild(toggle);
+
+        toggle.addEventListener("click", () => {
+            const isPassword = input.type === "password";
+            input.type = isPassword ? "text" : "password";
+            toggle.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        });
+    });
+
+    const hour = new Date().getHours();
+    let message = "";
+
+    if (hour < 12) message = "Good Morning ☀️";
+    else if (hour < 18) message = "Good Afternoon 🌤️";
+    else message = "Good Evening 🌙";
+
+    greeting.innerText = message;
+
+    updateRoleUI();
+</script>
+
+{% endblock %}

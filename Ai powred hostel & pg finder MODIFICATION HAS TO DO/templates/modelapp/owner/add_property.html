@@ -1,0 +1,654 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Add Property - StayFinder{% endblock %}
+{% block page_title %}Add Property{% endblock %}
+{% block page_subtitle %}Create your listing step by step{% endblock %}
+
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+
+:root {
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #94a3b8;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --border: rgba(15,23,42,0.08);
+    --border-2: rgba(15,23,42,0.14);
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-light: #eef2ff;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+    --shadow-md: 0 4px 16px rgba(15,23,42,0.08);
+    --shadow-lg: 0 12px 40px rgba(15,23,42,0.12);
+}
+
+.add-page {
+    font-family: 'DM Sans', sans-serif;
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 14px 0 34px;
+    color: var(--ink);
+    animation: pageFade .7s ease;
+}
+
+@keyframes pageFade {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.add-wrap {
+    max-width: 1080px;
+    margin: auto;
+}
+
+.add-hero {
+    background: linear-gradient(120deg, #4f46e5 0%, #6d28d9 60%, #0ea5e9 100%);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+
+.add-hero::before {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 160px;
+    height: 160px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+}
+
+.hero-chip {
+    display: inline-flex;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    backdrop-filter: blur(8px);
+}
+
+.add-hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 4px;
+}
+
+.add-hero p {
+    font-size: 12px;
+    opacity: .85;
+}
+
+.step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+.progress {
+    height: 8px;
+    border-radius: 50px;
+    background: var(--surface-3);
+    margin-bottom: 18px;
+}
+
+.progress-bar {
+    background: linear-gradient(120deg, #4f46e5, #6d28d9, #0ea5e9);
+    transition: width .45s ease;
+}
+
+.step-box {
+    display: none;
+}
+
+.step-box.active {
+    display: block;
+    animation: slideSmooth .35s ease;
+}
+
+@keyframes slideSmooth {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 3px;
+}
+
+.step-subtitle {
+    color: var(--ink-3);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.field-box,
+.option-card,
+.essential-box,
+.ai-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px;
+    margin-bottom: 12px;
+    transition: box-shadow .2s, transform .25s ease, background .2s;
+}
+
+.field-box:hover,
+.option-card:hover,
+.essential-box:hover,
+.ai-box:hover {
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+}
+
+.form-control,
+.form-select,
+textarea {
+    width: 100%;
+    border: 1px solid var(--border-2) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 9px 11px !important;
+    font-size: 12px !important;
+    color: var(--ink);
+    background: var(--surface) !important;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.12) !important;
+}
+
+.option-card {
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 600;
+}
+
+.option-card input {
+    margin-right: 7px;
+}
+
+.ai-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.ai-box {
+    min-height: 130px;
+}
+
+.ai-box h5 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.ai-box p {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    margin: 0;
+}
+
+.ai-note {
+    background: var(--accent-light);
+    border: 1px solid rgba(79,70,229,.15);
+    color: var(--ink-2);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.photo-slider {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 10px 3px;
+}
+
+.photo-slider::-webkit-scrollbar {
+    height: 7px;
+}
+
+.photo-slider::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 30px;
+}
+
+.preview-img-card {
+    min-width: 210px;
+    height: 145px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--shadow-md);
+    animation: zoomIn .35s ease;
+}
+
+.preview-img-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.preview-label {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(255,255,255,.92);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+@keyframes zoomIn {
+    from { opacity: 0; transform: scale(.94); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.step-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.btn-step {
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: opacity .2s, transform .25s ease;
+}
+
+.btn-step:hover {
+    transform: translateY(-2px);
+}
+
+.btn-next {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+}
+
+.btn-next:hover {
+    color: #fff;
+    opacity: .9;
+}
+
+.alert-info {
+    background: var(--accent-light);
+    border: 1px solid rgba(79,70,229,.15);
+    color: var(--ink-2);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .add-wrap { padding: 0 10px; }
+    .step-card { padding: 14px; }
+    .add-hero h1 { font-size: 1.25rem; }
+}
+</style>
+
+<div class="add-page">
+    <div class="container add-wrap">
+
+        <div class="add-hero">
+            <span class="hero-chip">🏠 Owner Listing Setup</span>
+            <h1>Add Your Property</h1>
+            <p>Create a professional PG/Hostel listing with photos, pricing, nearby essentials and AI smart features.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- STEP 1 -->
+                <div class="step-box active">
+                    <h2 class="step-title">Tell us about your property</h2>
+                    <p class="step-subtitle">Add basic details like name, type and description.</p>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="field-box">
+                                <label>Property Name</label>
+                                {{ form.name }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="field-box">
+                                <label>Property Type</label>
+                                {{ form.property_type }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-box">
+                        <label>Description</label>
+                        {{ form.description }}
+                    </div>
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="step-box">
+                    <h2 class="step-title">Location Details</h2>
+                    <p class="step-subtitle">Add city, area, address and map link.</p>
+
+                    <div class="row">
+                        <div class="col-md-4"><div class="field-box"><label>City</label>{{ form.city }}</div></div>
+                        <div class="col-md-4"><div class="field-box"><label>Area</label>{{ form.area }}</div></div>
+                        <div class="col-md-4"><div class="field-box"><label>Full Address</label>{{ form.location }}</div></div>
+                    </div>
+
+                    <div class="field-box">
+                        <label>Google Maps Link</label>
+                        {{ form.map_link }}
+                    </div>
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="step-box">
+                    <h2 class="step-title">Pricing and Rooms</h2>
+                    <p class="step-subtitle">Add rent, deposit, fees and room availability.</p>
+
+                    <div class="row">
+                        <div class="col-md-4"><div class="field-box"><label>Monthly Rent</label>{{ form.price }}</div></div>
+                        <div class="col-md-4"><div class="field-box"><label>Deposit Amount</label>{{ form.deposit_amount }}</div></div>
+                        <div class="col-md-4"><div class="field-box"><label>Installation Fee</label>{{ form.installation_fee }}</div></div>
+                        <div class="col-md-3"><div class="field-box"><label>Total Rooms</label>{{ form.total_rooms }}</div></div>
+                        <div class="col-md-3"><div class="field-box"><label>Available Rooms</label>{{ form.available_rooms }}</div></div>
+                        <div class="col-md-3"><div class="field-box"><label>Single Beds</label>{{ form.single_bed }}</div></div>
+                        <div class="col-md-3"><div class="field-box"><label>Double Beds</label>{{ form.double_bed }}</div></div>
+                    </div>
+                </div>
+
+                <!-- STEP 4 -->
+                <div class="step-box">
+                    <h2 class="step-title">Facilities and Safety</h2>
+                    <p class="step-subtitle">Select all facilities provided in your PG or hostel.</p>
+
+                    <div class="row">
+                        <div class="col-md-6"><div class="field-box"><label>Gender Allowed</label>{{ form.gender_allowed }}</div></div>
+                        <div class="col-md-6"><div class="field-box"><label>Meal Type</label>{{ form.meal_type }}</div></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4"><div class="option-card">{{ form.wifi }} WiFi</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.food }} Food</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.ac }} AC</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.parking }} Parking</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.laundry }} Laundry</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.power_backup }} Power Backup</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.cctv }} CCTV</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.security_guard }} Security Guard</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.biometric_entry }} Biometric Entry</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.water_supply }} 24/7 Water</div></div>
+                        <div class="col-md-4"><div class="option-card">{{ form.electricity_supply }} 24/7 Electricity</div></div>
+
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="study_table"> Study Table</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="cleaning_service"> Cleaning Service</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="hot_water"> Hot Water</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="fridge"> Fridge</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="washing_machine"> Washing Machine</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="wardrobe"> Wardrobe</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="attached_bathroom"> Attached Bathroom</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="gym"> Gym</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="study_room"> Study Room</div></div>
+                    </div>
+                </div>
+
+                <!-- STEP 5 -->
+                <div class="step-box">
+                    <h2 class="step-title">Nearby Essentials</h2>
+                    <p class="step-subtitle">Add real nearby places with distance.</p>
+
+                    <div class="row">
+                        <div class="col-md-6"><div class="essential-box">🏫 Nearby College<input type="text" name="nearby_college" class="form-control mt-2" placeholder="Example: Bharatesh College - 1 km"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🏥 Nearby Hospital<input type="text" name="nearby_hospital" class="form-control mt-2" placeholder="Example: KLE Hospital - 2 km"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🚌 Bus Stop<input type="text" name="nearby_bus_stop" class="form-control mt-2" placeholder="Example: 500 m"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🚉 Railway Station<input type="text" name="nearby_railway" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🛒 Grocery / Market<input type="text" name="nearby_market" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🍽️ Mess / Restaurant<input type="text" name="nearby_food" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">💊 Medical Store<input type="text" name="nearby_medical" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🏧 ATM / Bank<input type="text" name="nearby_atm" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">📚 Library / Study Center<input type="text" name="nearby_library" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">👮 Police Station<input type="text" name="nearby_police" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🛕 Public Place<input type="text" name="nearby_public_place" class="form-control mt-2"></div></div>
+                        <div class="col-md-6"><div class="essential-box">🚕 Auto Stand / Cab Point<input type="text" name="nearby_auto_stand" class="form-control mt-2"></div></div>
+                    </div>
+                </div>
+
+                <!-- STEP 6 -->
+                <div class="step-box">
+                    <h2 class="step-title">Owner Rules, Safety and Payment</h2>
+                    <p class="step-subtitle">Add rules, payment details and trust features.</p>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="field-box">
+                                <label>Room Sharing Type</label>
+                                <select name="sharing_type" class="form-select">
+                                    <option value="">Select Sharing Type</option>
+                                    <option>Single Sharing</option>
+                                    <option>Double Sharing</option>
+                                    <option>Triple Sharing</option>
+                                    <option>Four Sharing</option>
+                                    <option>Dormitory</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6"><div class="field-box"><label>Occupancy Limit</label><input type="number" name="occupancy_limit" class="form-control" placeholder="Example: 20 students"></div></div>
+                        <div class="col-md-6"><div class="field-box"><label>Check-in Time</label><input type="time" name="checkin_time" class="form-control"></div></div>
+                        <div class="col-md-6"><div class="field-box"><label>Check-out Time</label><input type="time" name="checkout_time" class="form-control"></div></div>
+                        <div class="col-md-6"><div class="field-box"><label>Maintenance Contact</label><input type="text" name="maintenance_contact" class="form-control" placeholder="Enter contact number"></div></div>
+                        <div class="col-md-6"><div class="field-box"><label>Owner UPI ID</label><input type="text" name="upi_id" class="form-control" placeholder="example@upi"></div></div>
+
+                        <div class="col-md-6">
+                            <div class="field-box">
+                                <label>Payment Method</label>
+                                <select name="payment_method" class="form-select">
+                                    <option value="UPI Only">UPI Only</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="field-box">
+                                <label>Refund Policy</label>
+                                <select name="refund_policy" class="form-select">
+                                    <option value="">Select Refund Policy</option>
+                                    <option>No Refund</option>
+                                    <option>50% Refund Before Joining</option>
+                                    <option>Full Refund Before 7 Days</option>
+                                    <option>Refund Only for Valid Reason</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="field-box">
+                                <label>House Rules</label>
+                                <textarea name="house_rules" class="form-control" rows="4" placeholder="Example: No late night entry after 10 PM..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="student_only"> Student Only</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="girls_safety_verified"> Girls Safety Verified</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="owner_verified"> Verified Owner Badge</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="visitor_allowed"> Visitor Allowed</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="late_entry_allowed"> Late Entry Allowed</div></div>
+                        <div class="col-md-4"><div class="option-card"><input type="checkbox" name="online_booking_allowed"> Online Booking Allowed</div></div>
+                    </div>
+                </div>
+
+                <!-- STEP 7 -->
+                <div class="step-box">
+                    <h2 class="step-title">AI Smart Features</h2>
+                    <p class="step-subtitle">StayFinder AI will automatically generate these details after publishing.</p>
+
+                    <span class="ai-badge">Auto Generated by StayFinder AI</span>
+
+                    <div class="row">
+                        <div class="col-md-4"><div class="ai-box"><h5>🤖 AI Title</h5><p>AI creates a catchy title using property type, city, area, rent and facilities.</p></div></div>
+                        <div class="col-md-4"><div class="ai-box"><h5>💰 Rent Suggestion</h5><p>AI checks whether the rent is budget, fair, or premium.</p></div></div>
+                        <div class="col-md-4"><div class="ai-box"><h5>🛡️ Safety Score</h5><p>AI calculates safety using CCTV, guard, biometric entry and verification.</p></div></div>
+                        <div class="col-md-4"><div class="ai-box"><h5>⭐ Listing Quality</h5><p>AI checks facilities, photos, description and nearby essentials.</p></div></div>
+                        <div class="col-md-4"><div class="ai-box"><h5>🎯 Best Match</h5><p>AI identifies whether this is best for girls, boys, students or budget stay.</p></div></div>
+                        <div class="col-md-4"><div class="ai-box"><h5>📍 Nearby Highlight</h5><p>AI highlights college, hospital, bus stop, ATM, market and food places.</p></div></div>
+                    </div>
+
+                    <div class="ai-note">
+                        No need to type AI details manually. Add only real property details. AI output will be created automatically in backend after submission.
+                    </div>
+                </div>
+
+                <!-- STEP 8 -->
+                <div class="step-box">
+                    <h2 class="step-title">Add Property Photos</h2>
+                    <p class="step-subtitle">Upload multiple photos of room, building, bathroom, mess and surrounding.</p>
+
+                    <input type="file" id="imageInput" name="images" multiple accept="image/*" class="form-control mb-3">
+
+                    <div class="alert alert-info">
+                        Recommended photos: room, bed, building, bathroom, mess, entrance, parking and nearby view.
+                    </div>
+
+                    <div class="photo-slider" id="photoSlider">
+                        <div class="text-muted">Selected images will appear here...</div>
+                    </div>
+                </div>
+
+                <div class="step-buttons">
+                    <button type="button" class="btn btn-outline-secondary btn-step" id="prevBtn" onclick="changeStep(-1)">Back</button>
+
+                    <a href="{% url 'modelapp:owner_properties' %}" class="btn btn-outline-secondary btn-step" id="cancelBtn">Cancel</a>
+
+                    <button type="button" class="btn btn-next btn-step ms-auto" id="nextBtn" onclick="changeStep(1)">Next</button>
+
+                    <button type="submit" class="btn btn-next btn-step ms-auto" id="submitBtn">Publish Property</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentStep = 0;
+const steps = document.querySelectorAll(".step-box");
+const progressBar = document.getElementById("progressBar");
+const prevBtn = document.getElementById("prevBtn");
+const cancelBtn = document.getElementById("cancelBtn");
+const nextBtn = document.getElementById("nextBtn");
+const submitBtn = document.getElementById("submitBtn");
+
+function showStep(index) {
+    steps.forEach((step, i) => {
+        step.classList.toggle("active", i === index);
+    });
+
+    progressBar.style.width = ((index + 1) / steps.length) * 100 + "%";
+
+    prevBtn.style.display = index === 0 ? "none" : "inline-block";
+    cancelBtn.style.display = index === 0 ? "inline-block" : "none";
+    nextBtn.style.display = index === steps.length - 1 ? "none" : "inline-block";
+    submitBtn.style.display = index === steps.length - 1 ? "inline-block" : "none";
+}
+
+function changeStep(direction) {
+    currentStep += direction;
+
+    if (currentStep < 0) currentStep = 0;
+    if (currentStep >= steps.length) currentStep = steps.length - 1;
+
+    showStep(currentStep);
+}
+
+showStep(currentStep);
+
+const imageInput = document.getElementById("imageInput");
+const photoSlider = document.getElementById("photoSlider");
+
+imageInput.addEventListener("change", function () {
+    photoSlider.innerHTML = "";
+
+    let files = Array.from(this.files);
+
+    if (files.length === 0) {
+        photoSlider.innerHTML = "<div class='text-muted'>Selected images will appear here...</div>";
+        return;
+    }
+
+    files.forEach((file, index) => {
+        let reader = new FileReader();
+
+        reader.onload = function (e) {
+            let card = document.createElement("div");
+            card.className = "preview-img-card";
+
+            card.innerHTML = `
+                <img src="${e.target.result}" alt="Property Image">
+                <div class="preview-label">Photo ${index + 1}</div>
+            `;
+
+            photoSlider.appendChild(card);
+        };
+
+        reader.readAsDataURL(file);
+    });
+});
+</script>
+
+{% endblock %}

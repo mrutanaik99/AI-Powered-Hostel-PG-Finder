@@ -1,0 +1,113 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Tenants - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Tenant Management{% endblock %}
+{% block page_subtitle %}Manage all your current and past tenants{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'modelapp:add_tenant' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Tenant
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-label">Total Tenants</div>
+                <div class="stat-value">{{ total_tenants }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-label">Active Tenants</div>
+                <div class="stat-value" style="color: #27ae60;">{{ active_tenants }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-sign-out-alt"></i></div>
+                <div class="stat-label">Departed</div>
+                <div class="stat-value" style="color: #e74c3c;">{{ inactive_tenants }}</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if tenants %}
+        <div class="stat-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Property</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Status</th>
+                            <th>ID Proof</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tenant in tenants %}
+                            <tr>
+                                <td>
+                                    <strong>{{ tenant.name }}</strong><br>
+                                    {% if tenant.aadhaar_number %}
+                                        <small class="text-muted">Aadhaar: ***...{{ tenant.aadhaar_number|slice:"-4:" }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ tenant.property.name }}</td>
+                                <td>{{ tenant.email }}</td>
+                                <td>{{ tenant.phone }}</td>
+                                <td>{{ tenant.check_in_date|date:"d M Y" }}</td>
+                                <td>
+                                    {% if tenant.check_out_date %}
+                                        {{ tenant.check_out_date|date:"d M Y" }}
+                                    {% else %}
+                                        <small class="text-muted">Ongoing</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if tenant.status == 'active' %}
+                                        <span class="badge badge-success">Active</span>
+                                    {% elif tenant.status == 'left' %}
+                                        <span class="badge badge-danger">Left</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if tenant.id_proof %}
+                                        <a href="{{ tenant.id_proof.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-file"></i> View
+                                        </a>
+                                    {% else %}
+                                        <small class="text-muted">No proof</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="stat-card text-center" style="padding: 60px 20px;">
+            <i class="fas fa-users" style="font-size: 60px; color: #ddd; margin-bottom: 20px;"></i>
+            <h4 class="text-muted">No Tenants Yet</h4>
+            <p class="text-muted">Add your first tenant to start tracking their information.</p>
+            <a href="{% url 'modelapp:add_tenant' %}" class="btn btn-primary mt-2">
+                <i class="fas fa-plus"></i> Add Your First Tenant
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

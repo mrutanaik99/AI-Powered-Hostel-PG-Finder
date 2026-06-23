@@ -1,0 +1,1067 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .dashboard-page {
+        padding: 22px 0 40px;
+        animation: pageFadeUp 0.8s ease;
+    }
+
+    @keyframes pageFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes softFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+
+    @keyframes softPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+
+    .dashboard-hero {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 24px;
+        padding: 26px 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-hero::before {
+        content: "";
+        position: absolute;
+        top: -45px;
+        right: -45px;
+        width: 150px;
+        height: 150px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+        animation: softFloat 6s ease-in-out infinite;
+    }
+
+    .dashboard-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -55px;
+        left: -55px;
+        width: 180px;
+        height: 180px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+        animation: softFloat 7s ease-in-out infinite;
+    }
+
+    .dashboard-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .dashboard-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .dashboard-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .dashboard-text {
+        color: #64748b;
+        font-size: 0.96rem;
+        margin-bottom: 0;
+        max-width: 720px;
+    }
+
+    .quick-pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .quick-pill {
+        background: rgba(255,255,255,0.88);
+        border: 1px solid rgba(255,255,255,0.95);
+        color: #334155;
+        padding: 9px 14px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
+        transition: all 0.35s ease;
+    }
+
+    .quick-pill:hover {
+        transform: translateY(-2px);
+    }
+
+    .hero-btn-wrap {
+        margin-top: 18px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .hero-btn {
+        border: none;
+        border-radius: 50px;
+        padding: 10px 18px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        transition: all 0.35s ease;
+    }
+
+    .hero-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 22px rgba(79, 70, 229, 0.18);
+        color: white;
+    }
+
+    .hero-btn-outline {
+        border-radius: 50px;
+        padding: 10px 18px;
+        font-weight: 700;
+        transition: all 0.35s ease;
+    }
+
+    .hero-btn-outline:hover {
+        transform: translateY(-2px);
+    }
+
+    .welcome-strip {
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        border-radius: 20px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+        box-shadow: 0 14px 26px rgba(79, 70, 229, 0.18);
+    }
+
+    .welcome-strip h5 {
+        margin-bottom: 6px;
+        font-weight: 800;
+    }
+
+    .welcome-strip p {
+        margin-bottom: 0;
+        font-size: 14px;
+        opacity: 0.95;
+    }
+
+    .section-heading {
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .property-card {
+        background: white;
+        border-radius: 22px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+        transition: all 0.35s ease;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .property-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10);
+    }
+
+    .property-image-wrap {
+        position: relative;
+        height: 190px;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+    .property-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s ease;
+    }
+
+    .property-card:hover .property-image {
+        transform: scale(1.05);
+    }
+
+    .ai-recommended-badge {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 7px 11px;
+        border-radius: 50px;
+        box-shadow: 0 10px 18px rgba(79, 70, 229, 0.20);
+    }
+
+    .property-body {
+        padding: 16px;
+    }
+
+    .property-name {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .property-location {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .property-price {
+        color: #0d6efd;
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .property-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .meta-pill {
+        background: #f1f5f9;
+        color: #334155;
+        padding: 6px 10px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .view-btn {
+        border-radius: 50px;
+        padding: 8px 14px;
+        font-weight: 700;
+    }
+
+    .recent-scroll {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: thin;
+    }
+
+    .recent-scroll::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .recent-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    .recent-card {
+        min-width: 260px;
+        max-width: 260px;
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+        overflow: hidden;
+        transition: all 0.35s ease;
+    }
+
+    .recent-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10);
+    }
+
+    .recent-image {
+        width: 100%;
+        height: 155px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .recent-body {
+        padding: 12px 14px;
+    }
+
+    .recent-name {
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .recent-price {
+        color: #0d6efd;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 0;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+        transition: all 0.35s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10);
+    }
+
+    .kpi-card {
+        padding: 18px;
+        position: relative;
+    }
+
+    .kpi-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 4px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+    }
+
+    .kpi-card.ai-card {
+        background: linear-gradient(135deg, #eef2ff, #f8fafc);
+        border: 1px solid #dbeafe;
+        animation: softPulse 3s ease-in-out infinite;
+    }
+
+    .kpi-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #94a3b8;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .kpi-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+        line-height: 1;
+    }
+
+    .kpi-subtext {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .section-card {
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .insight-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+    }
+
+    .insight-list li {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.5;
+        transition: all 0.35s ease;
+    }
+
+    .insight-list li:hover {
+        background: #eef2ff;
+        transform: translateX(4px);
+    }
+
+    .summary-card {
+        padding: 18px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .summary-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px;
+        transition: all 0.35s ease;
+    }
+
+    .summary-box:hover {
+        transform: translateY(-3px);
+        background: #eef6ff;
+    }
+
+    .summary-number {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0d6efd;
+        margin-bottom: 4px;
+    }
+
+    .summary-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .chart-card {
+        padding: 18px;
+    }
+
+    .chart-wrap {
+        position: relative;
+        width: 100%;
+        height: 310px;
+    }
+
+    .chart-wrap.tall {
+        height: 330px;
+    }
+
+    .chart-wrap canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    .chart-note {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 10px;
+        margin-bottom: 0;
+    }
+
+    .empty-box {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 20px;
+        padding: 24px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @media (max-width: 991px) {
+        .summary-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .dashboard-title {
+            font-size: 1.4rem;
+        }
+
+        .dashboard-hero {
+            padding: 22px 16px;
+        }
+
+        .hero-btn-wrap {
+            flex-direction: column;
+        }
+
+        .hero-btn,
+        .hero-btn-outline {
+            width: 100%;
+            text-align: center;
+        }
+
+        .chart-wrap,
+        .chart-wrap.tall {
+            height: 240px;
+        }
+
+        .kpi-value {
+            font-size: 1.45rem;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .property-image-wrap {
+            height: 175px;
+        }
+    }
+</style>
+
+<div class="container dashboard-page">
+
+    <div class="dashboard-hero">
+        <div class="dashboard-hero-content">
+            <span class="dashboard-badge">
+                <i class="bi bi-bar-chart-line me-2"></i>User Dashboard
+            </span>
+
+            <h1 class="dashboard-title">Welcome to your Smart Dashboard</h1>
+
+            <p class="dashboard-text">
+                Track your hostel and PG data, explore AI insights, monitor pricing trends,
+                and see property performance in one clean dashboard.
+            </p>
+
+            <div class="quick-pill-row">
+                <div class="quick-pill">📍 {{ total_properties }} Properties</div>
+                <div class="quick-pill">📶 {{ wifi_count }} WiFi Enabled</div>
+                <div class="quick-pill">💰 Avg ₹{{ avg_price }}</div>
+                <div class="quick-pill">🤖 AI Price ₹{{ predicted_price }}</div>
+            </div>
+
+            <div class="hero-btn-wrap">
+                <a href="{% url 'modelapp:property_list' %}" class="btn hero-btn">
+                    <i class="bi bi-buildings me-1"></i> View Properties
+                </a>
+                <a href="{% url 'modelapp:view_history' %}" class="btn btn-outline-secondary hero-btn-outline">
+                    <i class="bi bi-clock-history me-1"></i> History
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="welcome-strip">
+        <h5>✨ Overview</h5>
+        <p>
+            This dashboard gives a quick view of your property count, average rent,
+            AI suggested pricing, location trends, top performing properties,
+            and recently viewed stays.
+        </p>
+    </div>
+
+    <div class="mb-4">
+        <h4 class="section-heading">
+            <i class="bi bi-stars"></i> Recommended For You
+        </h4>
+
+        <div class="row g-4">
+            {% for p in recent_properties|slice:":3" %}
+            <div class="col-md-6 col-lg-4">
+                <div class="property-card">
+                    <div class="property-image-wrap">
+                        {% if p.image %}
+                            <img src="{{ p.image.url }}" alt="{{ p.name }}" class="property-image">
+                        {% else %}
+                            <img src="{% static 'images/default-property.jpg' %}" alt="Property" class="property-image">
+                        {% endif %}
+                        <span class="ai-recommended-badge">AI Match</span>
+                    </div>
+
+                    <div class="property-body">
+                        <h5 class="property-name">{{ p.name }}</h5>
+                        <div class="property-location">
+                            <i class="bi bi-geo-alt me-1"></i>{{ p.location }}
+                        </div>
+                        <div class="property-price">₹{{ p.price }}/month</div>
+
+                        <div class="property-meta">
+                            {% if p.wifi %}<span class="meta-pill">WiFi</span>{% endif %}
+                            {% if p.food %}<span class="meta-pill">Food</span>{% endif %}
+                            {% if p.ac %}<span class="meta-pill">AC</span>{% endif %}
+                            <span class="meta-pill">Verified</span>
+                        </div>
+
+                        <a href="{% url 'modelapp:property_detail' p.id %}" class="btn btn-outline-primary view-btn">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-box">No recommended properties yet.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h4 class="section-heading">
+            <i class="bi bi-clock-history"></i> Recently Viewed
+        </h4>
+
+        {% if recent_properties %}
+        <div class="recent-scroll">
+            {% for p in recent_properties %}
+            <div class="recent-card">
+                {% if p.image %}
+                    <img src="{{ p.image.url }}" alt="{{ p.name }}" class="recent-image">
+                {% else %}
+                    <img src="{% static 'images/default-property.jpg' %}" alt="Property" class="recent-image">
+                {% endif %}
+
+                <div class="recent-body">
+                    <div class="recent-name">{{ p.name }}</div>
+                    <p class="text-muted small mb-1">{{ p.location }}</p>
+                    <p class="recent-price">₹{{ p.price }}/month</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-box">No recently viewed properties yet.</div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card kpi-card">
+                <div class="kpi-label">Total Properties</div>
+                <div class="kpi-value">{{ total_properties }}</div>
+                <p class="kpi-subtext">All active listed properties</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card kpi-card">
+                <div class="kpi-label">Average Price</div>
+                <div class="kpi-value">₹{{ avg_price }}</div>
+                <p class="kpi-subtext">Average monthly rent</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card kpi-card">
+                <div class="kpi-label">WiFi Enabled</div>
+                <div class="kpi-value">{{ wifi_count }}</div>
+                <p class="kpi-subtext">Internet-ready properties</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="dashboard-card kpi-card ai-card">
+                <div class="kpi-label">AI Suggested Price</div>
+                <div class="kpi-value">₹{{ predicted_price }}</div>
+                <p class="kpi-subtext">Smart price prediction</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="dashboard-card section-card">
+                <h5 class="section-title">
+                    <i class="bi bi-stars"></i> AI Insights
+                </h5>
+
+                <ul class="insight-list">
+                    {% for insight in insights %}
+                        <li>{{ insight }}</li>
+                    {% empty %}
+                        <li>No insights available</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dashboard-card summary-card">
+                <h5 class="section-title">
+                    <i class="bi bi-lightning-charge"></i> Quick Summary
+                </h5>
+
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <div class="summary-number">{{ total_properties }}</div>
+                        <div class="summary-label">Listings</div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-number">₹{{ avg_price }}</div>
+                        <div class="summary-label">Avg Rent</div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-number">{{ wifi_count }}</div>
+                        <div class="summary-label">WiFi Ready</div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-number">₹{{ predicted_price }}</div>
+                        <div class="summary-label">AI Price</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="dashboard-card chart-card">
+                <h5 class="section-title">
+                    <i class="bi bi-geo-alt"></i> Properties by Location
+                </h5>
+                <div class="chart-wrap">
+                    <canvas id="locationChart"></canvas>
+                </div>
+                <p class="chart-note">Each location uses a different gradient color for clear comparison.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="dashboard-card chart-card">
+                <h5 class="section-title">
+                    <i class="bi bi-currency-rupee"></i> Price Distribution
+                </h5>
+                <div class="chart-wrap">
+                    <canvas id="priceChart"></canvas>
+                </div>
+                <p class="chart-note">Distribution of properties across price ranges.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="dashboard-card chart-card">
+                <h5 class="section-title">
+                    <i class="bi bi-fire"></i> Most Viewed Properties
+                </h5>
+                <div class="chart-wrap tall">
+                    <canvas id="popularChart"></canvas>
+                </div>
+                <p class="chart-note">Properties getting the highest user attention.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const locationLabels = {{ location_labels|safe }};
+    const locationData = {{ location_data|safe }};
+
+    const priceLabels = {{ price_labels|safe }};
+    const priceData = {{ price_data|safe }};
+
+    const popularLabels = {{ popular_labels|safe }};
+    const popularData = {{ popular_data|safe }};
+
+    function createGradient(ctx, chartArea, color1, color2) {
+        const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+        gradient.addColorStop(0, color1);
+        gradient.addColorStop(1, color2);
+        return gradient;
+    }
+
+    const locationGradientColors = [
+        ["#2563eb", "#60a5fa"],
+        ["#7c3aed", "#c084fc"],
+        ["#db2777", "#f9a8d4"],
+        ["#ea580c", "#fdba74"],
+        ["#16a34a", "#86efac"],
+        ["#0891b2", "#67e8f9"],
+        ["#dc2626", "#fca5a5"],
+        ["#9333ea", "#d8b4fe"],
+        ["#ca8a04", "#fde047"],
+        ["#0f766e", "#5eead4"],
+        ["#4f46e5", "#a5b4fc"],
+        ["#be123c", "#fb7185"],
+        ["#15803d", "#bbf7d0"],
+        ["#0369a1", "#7dd3fc"],
+        ["#b45309", "#fcd34d"],
+        ["#6d28d9", "#ddd6fe"]
+    ];
+
+    const priceColors = [
+        "#2563eb",
+        "#7c3aed",
+        "#db2777",
+        "#ea580c",
+        "#16a34a",
+        "#0891b2",
+        "#dc2626",
+        "#ca8a04"
+    ];
+
+    const popularGradientColors = [
+        ["#0d6efd", "#60a5fa"],
+        ["#4f46e5", "#a5b4fc"],
+        ["#7c3aed", "#c084fc"],
+        ["#0891b2", "#67e8f9"],
+        ["#16a34a", "#86efac"],
+        ["#ea580c", "#fdba74"],
+        ["#db2777", "#f9a8d4"],
+        ["#dc2626", "#fca5a5"]
+    ];
+
+    new Chart(document.getElementById("locationChart"), {
+        type: "bar",
+        data: {
+            labels: locationLabels,
+            datasets: [{
+                label: "Properties",
+                data: locationData,
+                borderRadius: 14,
+                borderSkipped: false,
+                backgroundColor: function(context) {
+                    const chart = context.chart;
+                    const chartArea = chart.chartArea;
+
+                    if (!chartArea) {
+                        return "#2563eb";
+                    }
+
+                    const index = context.dataIndex;
+                    const colors = locationGradientColors[index % locationGradientColors.length];
+
+                    return createGradient(chart.ctx, chartArea, colors[0], colors[1]);
+                },
+                hoverBackgroundColor: function(context) {
+                    const chart = context.chart;
+                    const chartArea = chart.chartArea;
+
+                    if (!chartArea) {
+                        return "#0f172a";
+                    }
+
+                    const index = context.dataIndex;
+                    const colors = locationGradientColors[index % locationGradientColors.length];
+
+                    return createGradient(chart.ctx, chartArea, colors[1], colors[0]);
+                }
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1600,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: "#0f172a",
+                    titleColor: "#ffffff",
+                    bodyColor: "#ffffff",
+                    padding: 12,
+                    cornerRadius: 12,
+                    callbacks: {
+                        label: function(context) {
+                            return " Properties: " + context.raw;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: "#eef2f7"
+                    },
+                    ticks: {
+                        color: "#64748b",
+                        precision: 0
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: "#64748b",
+                        maxRotation: 35,
+                        minRotation: 20
+                    }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("priceChart"), {
+        type: "doughnut",
+        data: {
+            labels: priceLabels,
+            datasets: [{
+                data: priceData,
+                borderWidth: 3,
+                borderColor: "#ffffff",
+                backgroundColor: priceColors,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                animateRotate: true,
+                duration: 1400,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        padding: 16,
+                        color: "#475569"
+                    }
+                },
+                tooltip: {
+                    backgroundColor: "#0f172a",
+                    titleColor: "#ffffff",
+                    bodyColor: "#ffffff",
+                    padding: 12,
+                    cornerRadius: 12
+                }
+            },
+            cutout: "60%"
+        }
+    });
+
+    new Chart(document.getElementById("popularChart"), {
+        type: "bar",
+        data: {
+            labels: popularLabels,
+            datasets: [{
+                label: "Views",
+                data: popularData,
+                borderRadius: 14,
+                borderSkipped: false,
+                backgroundColor: function(context) {
+                    const chart = context.chart;
+                    const chartArea = chart.chartArea;
+
+                    if (!chartArea) {
+                        return "#4f46e5";
+                    }
+
+                    const index = context.dataIndex;
+                    const colors = popularGradientColors[index % popularGradientColors.length];
+
+                    return createGradient(chart.ctx, chartArea, colors[0], colors[1]);
+                },
+                hoverBackgroundColor: function(context) {
+                    const chart = context.chart;
+                    const chartArea = chart.chartArea;
+
+                    if (!chartArea) {
+                        return "#0f172a";
+                    }
+
+                    const index = context.dataIndex;
+                    const colors = popularGradientColors[index % popularGradientColors.length];
+
+                    return createGradient(chart.ctx, chartArea, colors[1], colors[0]);
+                }
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1600,
+                easing: "easeOutQuart"
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: "#475569",
+                        font: {
+                            weight: "bold"
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: "#0f172a",
+                    titleColor: "#ffffff",
+                    bodyColor: "#ffffff",
+                    padding: 12,
+                    cornerRadius: 12
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: "#eef2f7"
+                    },
+                    ticks: {
+                        color: "#64748b",
+                        precision: 0
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: "#64748b"
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

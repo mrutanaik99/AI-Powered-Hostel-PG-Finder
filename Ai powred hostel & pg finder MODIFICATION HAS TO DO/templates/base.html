@@ -1,0 +1,1507 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayFinder</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            top: 0px !important;
+        }
+
+        a { text-decoration: none; }
+
+        .custom-navbar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            transition: all 0.3s ease;
+            padding: 12px 0;
+            z-index: 999;
+        }
+
+        .custom-navbar.scrolled {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 8px 0;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 8px 20px rgba(13, 110, 253, 0.25);
+            transition: 0.3s;
+        }
+
+        .brand-logo:hover {
+            transform: scale(1.06) rotate(4deg);
+        }
+
+        .navbar-brand-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .nav-link {
+            color: #334155 !important;
+            font-weight: 600;
+            position: relative;
+            margin: 0 8px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #0d6efd !important;
+        }
+
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0%;
+            height: 2px;
+            background: #0d6efd;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .btn-login {
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-weight: 600;
+            border: 1px solid #0d6efd;
+            color: #0d6efd;
+            background: white;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #eff6ff;
+        }
+
+        .btn-signup {
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-weight: 600;
+            border: none;
+            color: white;
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.18);
+            transition: 0.3s;
+        }
+
+        .btn-signup:hover {
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        #google_translate_element {
+            display: flex;
+            align-items: center;
+        }
+
+        .goog-te-gadget {
+            font-size: 0 !important;
+        }
+
+        .goog-te-gadget .goog-te-combo {
+            border: none;
+            outline: none;
+            padding: 9px 15px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: rgb(52, 55, 235);
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(79,70,229,0.20);
+            transition: 0.3s;
+        }
+
+        .goog-te-gadget .goog-te-combo:hover {
+            transform: translateY(-1px);
+        }
+
+        .goog-te-banner-frame.skiptranslate,
+        .skiptranslate iframe {
+            display: none !important;
+        }
+
+        .notif-bell {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .notif-bell:hover {
+            background: #eff6ff;
+            color: #0d6efd;
+            transform: translateY(-1px);
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #ef4444;
+            color: white;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .btn-profile-trigger {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 8px 14px;
+            border-radius: 50px;
+            color: #0f172a;
+            transition: 0.3s;
+        }
+
+        .btn-profile-trigger:hover {
+            border-color: #0d6efd;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.12);
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            border-radius: 12px;
+            padding: 10px 14px;
+            transition: 0.3s;
+        }
+
+        .dropdown-item:hover {
+            background: #eff6ff;
+            color: #0d6efd;
+        }
+
+        .logout-form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .logout-btn {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+        }
+
+        .logout-btn:hover {
+            background: #fef2f2 !important;
+            color: #ef4444 !important;
+        }
+
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.62)),
+                url("https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+            transform: scale(1.05);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding-top: 76px;
+            padding-bottom: 50px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.14);
+            color: white;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50px;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .hero-title {
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1.15;
+        }
+
+        .hero-title span {
+            color: #93c5fd;
+        }
+
+        .hero-text {
+            color: rgba(255,255,255,0.86);
+            font-size: 1.08rem;
+            max-width: 760px;
+            margin-top: 18px;
+        }
+
+        .glass-search-card {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.14);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.18);
+        }
+
+        .ai-search-label {
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .search-input,
+        .search-select,
+        .search-ai-input {
+            height: 54px;
+            border-radius: 14px;
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .search-btn {
+            height: 54px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: white;
+            font-weight: 700;
+            border: none;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover {
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .ai-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .ai-chip {
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.12);
+            color: white;
+            border-radius: 50px;
+            padding: 8px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .ai-chip:hover {
+            background: rgba(255,255,255,0.22);
+            transform: translateY(-1px);
+        }
+
+        .hero-mini-stats {
+            margin-top: 25px;
+        }
+
+        .mini-stat {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(14px);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            color: white;
+            height: 100%;
+        }
+
+        .mini-stat h4 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .section-padding {
+            padding: 90px 0;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .section-subtitle {
+            color: #64748b;
+            max-width: 680px;
+            margin: 12px auto 0;
+        }
+
+        .feature-card,
+        .testimonial-card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px 22px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+            transition: 0.35s;
+            height: 100%;
+            border: 1px solid #eef2f7;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+            color: #2563eb;
+            font-size: 26px;
+            margin-bottom: 18px;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07);
+            transition: 0.35s;
+            height: 100%;
+        }
+
+        .property-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .property-img-wrap {
+            position: relative;
+            overflow: hidden;
+            height: 240px;
+        }
+
+        .property-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .property-card:hover .property-img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .property-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255,255,255,0.92);
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 50px;
+            padding: 6px 12px;
+        }
+
+        .wishlist-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.92);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            color: #ef4444;
+            font-size: 18px;
+        }
+
+        .property-content {
+            padding: 22px;
+        }
+
+        .ai-match {
+            display: inline-block;
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 6px 11px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .property-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .property-location,
+        .ai-reason {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .property-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .meta-chip {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 7px 12px;
+            border-radius: 50px;
+            font-size: 13px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #0d6efd;
+        }
+
+        .stats-section {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            border-radius: 32px;
+            padding: 50px 20px;
+        }
+
+        .testimonial-stars {
+            color: #f59e0b;
+            margin-bottom: 12px;
+        }
+
+        .testimonial-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .testimonial-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            border-radius: 32px;
+            color: white;
+            padding: 55px 25px;
+            text-align: center;
+            box-shadow: 0 25px 55px rgba(79, 70, 229, 0.22);
+        }
+
+        .footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            margin-top: 70px;
+        }
+
+        .footer-title {
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .footer a {
+            color: #cbd5e1;
+            transition: 0.3s;
+        }
+
+        .footer a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            margin-top: 30px;
+            padding-top: 18px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .ai-chat-btn {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 18px 35px rgba(79, 70, 229, 0.28);
+            z-index: 1050;
+            transition: 0.3s;
+        }
+
+        .ai-chat-box {
+            position: fixed;
+            right: 22px;
+            bottom: 95px;
+            width: 330px;
+            max-width: calc(100vw - 30px);
+            background: white;
+            border-radius: 22px;
+            border: 1px solid #eef2f7;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+            z-index: 1050;
+            display: none;
+            overflow: hidden;
+        }
+
+        .ai-chat-box.open {
+            display: block;
+        }
+
+        .ai-chat-head {
+            background: linear-gradient(135deg, #0d6efd, #4f46e5);
+            color: white;
+            padding: 16px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-chat-body {
+            padding: 16px;
+        }
+
+        .ai-chat-suggestion {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .chat-messages {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-up.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 991px) {
+            .hero-title { font-size: 2.5rem; }
+
+            .hero-section {
+                min-height: auto;
+                padding: 120px 0 60px;
+            }
+
+            #google_translate_element {
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .goog-te-gadget .goog-te-combo {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .hero-title { font-size: 2rem; }
+
+            .glass-search-card { padding: 18px; }
+
+            .section-title { font-size: 1.7rem; }
+
+            .ai-chat-box {
+                right: 14px;
+                bottom: 88px;
+            }
+
+            .ai-chat-btn {
+                right: 14px;
+                bottom: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+    <div class="container">
+
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <div class="brand-logo">S</div>
+            <span class="navbar-brand-text">StayFinder</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/about/">About</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/feedback/">Feedback</a>
+                </li>
+
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/modelapp/">Dashboard</a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="ms-lg-4 mt-3 mt-lg-0 d-flex align-items-center gap-3 flex-wrap">
+
+                <div id="google_translate_element"></div>
+
+                {% if user.is_authenticated %}
+
+                <a href="/modelapp/notifications/" class="notif-bell text-decoration-none">
+                    <i class="bi bi-bell fs-5"></i>
+
+                    {% if unread_count and unread_count > 0 %}
+                        <span class="notif-badge">{{ unread_count }}</span>
+                    {% endif %}
+                </a>
+
+                <div class="dropdown">
+                    <a class="btn-profile-trigger d-flex align-items-center gap-2 text-decoration-none"
+                       data-bs-toggle="dropdown"
+                       role="button">
+                        <i class="bi bi-person-circle fs-5 text-primary"></i>
+                        <span class="fw-semibold">{{ user.username }}</span>
+                        <i class="bi bi-chevron-down small"></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end" style="min-width:220px;">
+                        <li>
+                            <h6 class="dropdown-header">My Account</h6>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="/profile/">
+                                <i class="bi bi-person me-2"></i>Profile
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="/profile/edit/">
+                                <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="/modelapp/history/">
+                                <i class="bi bi-clock-history me-2"></i>History
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="/modelapp/wishlist/">
+                                <i class="bi bi-heart me-2"></i>Wishlist
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="/modelapp/notifications/">
+                                <i class="bi bi-bell me-2"></i>Notifications
+                            </a>
+                        </li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <li>
+                            <form method="post" action="{% url 'modelapp:logout' %}" class="logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item logout-btn text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+
+                {% else %}
+
+                <a href="/login/" class="btn btn-login">Login</a>
+                <a href="/signup/" class="btn btn-signup">Signup</a>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+{% if request.path == "/" or request.path == "/en/" or request.path == "/hi/" or request.path == "/kn/" or request.path == "/mr/" %}
+
+<section class="hero-section">
+    <div class="hero-bg"></div>
+
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+
+                <div class="hero-badge fade-up">
+                    <i class="bi bi-stars me-2"></i>AI Powered PG & Hostel Finder
+                </div>
+
+                <h1 class="hero-title fade-up">
+                    Find Your <span>Perfect Hostel & PG</span><br>
+                    with Smart AI Search
+                </h1>
+
+                <p class="hero-text fade-up">
+                    Search verified hostels and PGs using normal language, get AI-based recommendations,
+                    compare pricing, check nearby essentials, and find the best stay for student life.
+                </p>
+
+                <div class="glass-search-card fade-up">
+                    <div class="ai-search-label">
+                        <i class="bi bi-robot me-2"></i>Describe what you need
+                    </div>
+
+                    <form method="get" action="/modelapp/properties/">
+                        <div class="row g-3 mb-3">
+                            <div class="col-12">
+                                <input type="text"
+                                       id="aiSearchInput"
+                                       name="ai_query"
+                                       class="form-control search-ai-input"
+                                       placeholder="Example: Girls PG near college under 7000 with food and WiFi">
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="text"
+                                       name="location"
+                                       id="locationInput"
+                                       class="form-control search-input"
+                                       placeholder="Location">
+                            </div>
+
+                            <div class="col-md-3">
+                                <select name="gender" id="genderInput" class="form-select search-select">
+                                    <option value="">For</option>
+                                    <option value="boys">Boys</option>
+                                    <option value="girls">Girls</option>
+                                    <option value="both">Both</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <select name="budget" id="budgetInput" class="form-select search-select">
+                                    <option value="">Budget</option>
+                                    <option value="3000-5000">₹3000 - ₹5000</option>
+                                    <option value="5000-8000">₹5000 - ₹8000</option>
+                                    <option value="8000-12000">₹8000 - ₹12000</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-2">
+                                <button type="submit" class="btn search-btn">
+                                    <i class="bi bi-search me-1"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="ai-chip-row">
+                        <button type="button" class="ai-chip" onclick="fillAISearch('Girls PG near college under 7000 with food')">Girls PG Near College</button>
+                        <button type="button" class="ai-chip" onclick="fillAISearch('Budget friendly hostel with WiFi')">Budget Friendly</button>
+                        <button type="button" class="ai-chip" onclick="fillAISearch('Safe stay with CCTV and food')">Safest Options</button>
+                        <button type="button" class="ai-chip" onclick="fillAISearch('Boys hostel with food and WiFi')">Food + WiFi</button>
+                    </div>
+                </div>
+
+                <div class="row hero-mini-stats g-3">
+                    <div class="col-md-4 fade-up">
+                        <div class="mini-stat">
+                            <h4>500+</h4>
+                            <p>Verified Listings</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 fade-up">
+                        <div class="mini-stat">
+                            <h4>92%</h4>
+                            <p>AI Match Accuracy</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 fade-up">
+                        <div class="mini-stat">
+                            <h4>24/7</h4>
+                            <p>AI Assistance</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5 fade-up">
+            <h2 class="section-title">How AI Helps You Find Better Stays</h2>
+            <p class="section-subtitle">
+                StayFinder uses AI to understand your needs, recommend matching properties,
+                explain pricing, and guide students toward safer and smarter choices.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-search-heart"></i></div>
+                    <h5 class="fw-bold">AI Smart Search</h5>
+                    <p class="text-muted mb-0">Type in normal language and let AI understand budget, location, gender, and amenities.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+                    <h5 class="fw-bold">AI Match Score</h5>
+                    <p class="text-muted mb-0">View best-match percentages for properties based on your preferences and needs.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="fw-bold">AI Safety Insight</h5>
+                    <p class="text-muted mb-0">Get smart safety summaries using CCTV, guards, locality, and other security details.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-robot"></i></div>
+                    <h5 class="fw-bold">AI Chat Assistant</h5>
+                    <p class="text-muted mb-0">Ask questions about budget, nearby essentials, and property suitability anytime.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding pt-0">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3 fade-up">
+            <div>
+                <h2 class="section-title mb-2">AI Recommended Properties</h2>
+                <p class="text-muted mb-0">Smart recommendations based on student-friendly needs and budget.</p>
+            </div>
+
+            <a href="/modelapp/properties/" class="btn btn-primary rounded-pill px-4">
+                Explore Listings
+            </a>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4 fade-up">
+                <div class="property-card">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" alt="Girls PG">
+                        <span class="property-badge">Girls PG</span>
+                        <button class="wishlist-btn" type="button" onclick="toggleDemoHeart(this)">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="property-content">
+                        <div class="ai-match">AI Match 94%</div>
+                        <h5 class="property-title">Sunrise Girls PG</h5>
+                        <p class="property-location"><i class="bi bi-geo-alt me-1"></i>Tilakwadi, Belagavi</p>
+                        <p class="ai-reason">Best for girls students who want food, WiFi, and safe stay near college.</p>
+
+                        <div class="property-meta">
+                            <span class="meta-chip">WiFi</span>
+                            <span class="meta-chip">Food</span>
+                            <span class="meta-chip">CCTV</span>
+                            <span class="meta-chip">Safe</span>
+                        </div>
+
+                        <div class="price-row">
+                            <div class="price">₹5,500 <small>/ month</small></div>
+                            <a href="/modelapp/properties/" class="btn btn-outline-primary btn-view">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 fade-up">
+                <div class="property-card">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80" alt="Boys Hostel">
+                        <span class="property-badge">Boys Hostel</span>
+                        <button class="wishlist-btn" type="button" onclick="toggleDemoHeart(this)">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="property-content">
+                        <div class="ai-match">AI Match 89%</div>
+                        <h5 class="property-title">Royal Boys Hostel</h5>
+                        <p class="property-location"><i class="bi bi-geo-alt me-1"></i>Shahapur, Belagavi</p>
+                        <p class="ai-reason">Recommended for students who want affordable rent with food and transport access.</p>
+
+                        <div class="property-meta">
+                            <span class="meta-chip">Mess</span>
+                            <span class="meta-chip">Parking</span>
+                            <span class="meta-chip">Backup</span>
+                        </div>
+
+                        <div class="price-row">
+                            <div class="price">₹6,200 <small>/ month</small></div>
+                            <a href="/modelapp/properties/" class="btn btn-outline-primary btn-view">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4 fade-up">
+                <div class="property-card">
+                    <div class="property-img-wrap">
+                        <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80" alt="Co Living PG">
+                        <span class="property-badge">Co-Living</span>
+                        <button class="wishlist-btn" type="button" onclick="toggleDemoHeart(this)">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="property-content">
+                        <div class="ai-match">AI Match 91%</div>
+                        <h5 class="property-title">GreenNest PG</h5>
+                        <p class="property-location"><i class="bi bi-geo-alt me-1"></i>College Road, Belagavi</p>
+                        <p class="ai-reason">Good for students who need attached bath, AC comfort, and easier daily commute.</p>
+
+                        <div class="property-meta">
+                            <span class="meta-chip">AC</span>
+                            <span class="meta-chip">WiFi</span>
+                            <span class="meta-chip">Attached Bath</span>
+                        </div>
+
+                        <div class="price-row">
+                            <div class="price">₹7,000 <small>/ month</small></div>
+                            <a href="/modelapp/properties/" class="btn btn-outline-primary btn-view">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="section-padding pt-0">
+    <div class="container">
+        <div class="stats-section fade-up">
+            <div class="row text-center g-4">
+                <div class="col-md-3"><h3>10K+</h3><p>Students Helped</p></div>
+                <div class="col-md-3"><h3>500+</h3><p>Properties Listed</p></div>
+                <div class="col-md-3"><h3>95%</h3><p>User Satisfaction</p></div>
+                <div class="col-md-3"><h3>24/7</h3><p>AI Support</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding pt-0">
+    <div class="container">
+        <div class="text-center mb-5 fade-up">
+            <h2 class="section-title">What Students Say</h2>
+            <p class="section-subtitle">Real student feedback on using StayFinder to discover the right place faster.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 fade-up">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="text-muted mb-0">The AI search helped me quickly find a girls PG near my college within my budget.</p>
+
+                    <div class="testimonial-user">
+                        <div class="testimonial-avatar">A</div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Ananya</h6>
+                            <small class="text-muted">BCA Student</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 fade-up">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="text-muted mb-0">I liked the AI match score because it made it easier to understand which hostel fit me best.</p>
+
+                    <div class="testimonial-user">
+                        <div class="testimonial-avatar">R</div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Rahul</h6>
+                            <small class="text-muted">Engineering Student</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 fade-up">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="text-muted mb-0">The property explanations and nearby essentials felt very useful and student-friendly.</p>
+
+                    <div class="testimonial-user">
+                        <div class="testimonial-avatar">S</div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Sneha</h6>
+                            <small class="text-muted">MBA Student</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding pt-0">
+    <div class="container">
+        <div class="cta-section fade-up">
+            <h2>Ready to Find Your Perfect Stay with AI?</h2>
+            <p>Search smarter, compare better, and choose verified hostels and PGs that actually match your student needs.</p>
+
+            <div class="mt-4 d-flex justify-content-center flex-wrap gap-3">
+                <a href="/modelapp/properties/" class="btn btn-light rounded-pill px-4 py-2 fw-semibold">
+                    Explore Listings
+                </a>
+
+                {% if not user.is_authenticated %}
+                <a href="/signup/" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+                    Create Account
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endif %}
+
+<main class="{% if request.path != '/' and request.path != '/en/' and request.path != '/hi/' and request.path != '/kn/' and request.path != '/mr/' %}py-4{% endif %}">
+    <div class="container">
+        {% block content %}
+        {% endblock %}
+    </div>
+</main>
+
+<footer class="footer pt-5 pb-4">
+    <div class="container">
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="brand-logo">S</div>
+                    <span class="navbar-brand-text text-white">StayFinder</span>
+                </div>
+
+                <p class="mb-0">
+                    StayFinder is an AI-powered PG and Hostel Finder platform that helps students
+                    discover safe, verified, and budget-friendly accommodation.
+                </p>
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <h5 class="footer-title">Quick Links</h5>
+
+                <div class="d-flex flex-column gap-2">
+                    <a href="/">Home</a>
+                    <a href="/about/">About</a>
+                    <a href="/feedback/">Feedback</a>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <h5 class="footer-title">AI Features</h5>
+
+                <div class="d-flex flex-column gap-2">
+                    <a href="#">AI Smart Search</a>
+                    <a href="#">AI Match Score</a>
+                    <a href="#">AI Safety Insight</a>
+                    <a href="#">AI Chat Support</a>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <h5 class="footer-title">Contact</h5>
+
+                <div class="d-flex flex-column gap-2">
+                    <span><i class="bi bi-geo-alt me-2"></i>Belagavi, Karnataka</span>
+                    <span><i class="bi bi-envelope me-2"></i>stayfinder@gmail.com</span>
+                    <span><i class="bi bi-telephone me-2"></i>+91 98765 43210</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <small>&copy; 2026 StayFinder. All rights reserved.</small>
+        </div>
+    </div>
+</footer>
+
+<button type="button" class="ai-chat-btn" onclick="toggleAIChat()">
+    <i class="bi bi-robot"></i>
+</button>
+
+<div class="ai-chat-box" id="aiChatBox">
+    <div class="ai-chat-head">
+        <span><i class="bi bi-stars me-2"></i>StayFinder AI</span>
+
+        <button type="button"
+                class="btn btn-sm text-white p-0 border-0"
+                onclick="toggleAIChat()"
+                style="background:none;">
+            ✕
+        </button>
+    </div>
+
+    <div class="ai-chat-body">
+        <p>Ask AI what kind of stay you want.</p>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <div class="mb-2" style="display:flex; gap:8px;">
+            <input type="text"
+                   id="chatInput"
+                   class="form-control"
+                   placeholder="Type your message...">
+        </div>
+
+        <button class="ai-chat-suggestion" type="button" onclick="askAIQuick('safe girls pg under 7000 near college')">
+            Find safe girls PG under 7000
+        </button>
+
+        <button class="ai-chat-suggestion" type="button" onclick="askAIQuick('boys hostel with food and wifi')">
+            Suggest boys hostel with food and WiFi
+        </button>
+
+        <button class="ai-chat-suggestion" type="button" onclick="askAIQuick('low deposit pg near bus stop')">
+            Show low deposit PG near bus stop
+        </button>
+
+        <button type="button" class="btn btn-primary w-100 mt-2 rounded-pill" onclick="sendAIMessage()">
+            Ask AI
+        </button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    window.addEventListener("scroll", function () {
+        const navbar = document.querySelector(".custom-navbar");
+
+        if (window.scrollY > 20) {
+            navbar.classList.add("scrolled");
+        } else {
+            navbar.classList.remove("scrolled");
+        }
+    });
+
+    function revealOnScroll() {
+        const elements = document.querySelectorAll(".fade-up");
+
+        elements.forEach((el) => {
+            const top = el.getBoundingClientRect().top;
+
+            if (top < window.innerHeight - 80) {
+                el.classList.add("show");
+            }
+        });
+    }
+
+    window.addEventListener("scroll", revealOnScroll);
+    document.addEventListener("DOMContentLoaded", revealOnScroll);
+
+    function toggleDemoHeart(button) {
+        const icon = button.querySelector("i");
+
+        button.classList.toggle("active");
+
+        if (button.classList.contains("active")) {
+            icon.classList.remove("bi-heart");
+            icon.classList.add("bi-heart-fill");
+        } else {
+            icon.classList.remove("bi-heart-fill");
+            icon.classList.add("bi-heart");
+        }
+    }
+
+    function toggleAIChat() {
+        const box = document.getElementById("aiChatBox");
+        box.classList.toggle("open");
+    }
+
+    function fillAISearch(text) {
+        const input = document.getElementById("aiSearchInput");
+
+        if (input) {
+            input.value = text;
+            applyBasicAIFilters(text);
+        }
+    }
+
+    function applyBasicAIFilters(text) {
+        const q = text.toLowerCase();
+
+        const locationInput = document.getElementById("locationInput");
+        const genderInput = document.getElementById("genderInput");
+        const budgetInput = document.getElementById("budgetInput");
+
+        if (genderInput) {
+            if (q.includes("girls") || q.includes("girl")) {
+                genderInput.value = "girls";
+            } else if (q.includes("boys") || q.includes("boy")) {
+                genderInput.value = "boys";
+            } else if (q.includes("both")) {
+                genderInput.value = "both";
+            }
+        }
+
+        if (budgetInput) {
+            if (q.includes("under 7000")) {
+                budgetInput.value = "5000-8000";
+            } else if (q.includes("under 5000")) {
+                budgetInput.value = "3000-5000";
+            } else if (q.includes("under 12000")) {
+                budgetInput.value = "8000-12000";
+            }
+        }
+
+        if (locationInput) {
+            if (q.includes("college")) {
+                locationInput.value = "College Road";
+            } else if (q.includes("tilakwadi")) {
+                locationInput.value = "Tilakwadi";
+            } else if (q.includes("shahapur")) {
+                locationInput.value = "Shahapur";
+            } else if (q.includes("belgaum") || q.includes("belagavi")) {
+                locationInput.value = "Belagavi";
+            }
+        }
+    }
+
+    function appendChatMessage(sender, text) {
+        const box = document.getElementById("chatMessages");
+
+        if (!box) return;
+
+        const div = document.createElement("div");
+
+        div.style.marginBottom = "10px";
+        div.style.padding = "10px 12px";
+        div.style.borderRadius = "12px";
+        div.style.fontSize = "13px";
+        div.style.whiteSpace = "pre-line";
+
+        if (sender === "user") {
+            div.style.background = "#eef2ff";
+            div.style.color = "#3730a3";
+            div.innerHTML = "<strong>You:</strong><br>" + text;
+        } else {
+            div.style.background = "#f8fafc";
+            div.style.color = "#334155";
+            div.style.border = "1px solid #e2e8f0";
+            div.innerHTML = "<strong>StayFinder AI:</strong><br>" + text;
+        }
+
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function askAIQuick(text) {
+        const input = document.getElementById("chatInput");
+
+        if (input) {
+            input.value = text;
+        }
+
+        sendAIMessage();
+    }
+
+    function sendAIMessage() {
+        const input = document.getElementById("chatInput");
+
+        if (!input) return;
+
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        appendChatMessage("user", message);
+        input.value = "";
+
+        fetch("/modelapp/chatbot/?message=" + encodeURIComponent(message))
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Server error");
+                }
+
+                return response.json();
+            })
+            .then(data => {
+                appendChatMessage("ai", data.reply || "No reply received.");
+            })
+            .catch(error => {
+                console.error("Chatbot error:", error);
+                appendChatMessage("ai", "Something went wrong. Please try again.");
+            });
+    }
+
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+            {
+                pageLanguage: "en",
+                includedLanguages: "en,hi,kn,mr",
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            },
+            "google_translate_element"
+        );
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const aiInput = document.getElementById("aiSearchInput");
+
+        if (aiInput) {
+            aiInput.addEventListener("change", function () {
+                applyBasicAIFilters(this.value);
+            });
+        }
+
+        const chatInput = document.getElementById("chatInput");
+
+        if (chatInput) {
+            chatInput.addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    sendAIMessage();
+                }
+            });
+        }
+    });
+</script>
+
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>

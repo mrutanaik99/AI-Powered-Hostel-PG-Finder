@@ -1,0 +1,132 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Reviews - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Review Management{% endblock %}
+{% block page_subtitle %}Manage customer reviews and respond to feedback{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- ================= STATS ================= -->
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                <div class="stat-label">Average Rating</div>
+                <div class="stat-value">{{ avg_rating }}/5</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                <div class="stat-label">Total Reviews</div>
+                <div class="stat-value">{{ total_reviews }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+                <div class="stat-label">Positive Reviews</div>
+                <div class="stat-value" style="color:#27ae60;">
+                    {{ positive_reviews }}
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ FIXED -->
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-percent"></i></div>
+                <div class="stat-label">Satisfaction</div>
+                <div class="stat-value">
+                    {% if total_reviews > 0 %}
+                        {{ positive_reviews }} / {{ total_reviews }}
+                    {% else %}
+                        0%
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= REVIEWS ================= -->
+    {% if reviews %}
+
+        {% for review in reviews %}
+        <div class="stat-card mb-3">
+
+            <div class="row">
+
+                <!-- LEFT -->
+                <div class="col-md-8">
+
+                    <div style="display:flex; justify-content:space-between;">
+
+                        <div>
+                            <h5>{{ review.user.get_full_name|default:review.user.username }}</h5>
+                            <small>{{ review.property.name }}</small>
+                        </div>
+
+                        <div>
+                            <!-- ⭐ Stars -->
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    ⭐
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                            ({{ review.rating }}/5)
+
+                            <br>
+                            <small>{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+
+                    </div>
+
+                    <p style="margin-top:10px;">{{ review.comment }}</p>
+
+                    <!-- OWNER REPLY -->
+                    {% if review.owner_reply %}
+                    <div style="background:#f1f5f9; padding:10px; border-radius:6px;">
+                        <b>Your Reply:</b>
+                        <p>{{ review.owner_reply.reply_text }}</p>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="col-md-4">
+
+                    {% if not review.owner_reply %}
+                        <a href="{% url 'modelapp:reply_to_review' review.id %}" class="btn btn-primary btn-sm w-100">
+                            Reply
+                        </a>
+                    {% else %}
+                        <a href="{% url 'modelapp:reply_to_review' review.id %}" class="btn btn-outline-primary btn-sm w-100">
+                            Edit Reply
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="stat-card text-center p-5">
+            <h4>No Reviews Yet</h4>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

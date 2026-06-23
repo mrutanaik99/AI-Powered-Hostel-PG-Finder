@@ -1,0 +1,47 @@
+{% extends "modelapp/owner/base_owner.html" %}
+
+{% block title %}Delete Property - Confirmation{% endblock %}
+
+{% block page_title %}Delete Property{% endblock %}
+{% block page_subtitle %}Confirm property deletion{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="stat-card" style="border-left: 6px solid #e74c3c;">
+                <div style="text-align: center; padding: 30px 0;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 60px; color: #e74c3c; margin-bottom: 20px;"></i>
+                    
+                    <h4 style="color: #333; margin-bottom: 10px;">Delete {{ property.name }}?</h4>
+                    <p class="text-muted" style="margin-bottom: 30px;">This action cannot be undone. All bookings and data related to this property will be removed.</p>
+                    
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 6px; margin-bottom: 30px; border-left: 4px solid #f39c12;">
+                        <strong style="color: #333;">⚠️ Warning:</strong>
+                        <p style="margin-top: 8px; margin-bottom: 0; font-size: 13px; color: #555;">
+                            Deleting this property will:
+                            <ul style="margin-top: 8px; margin-bottom: 0; padding-left: 20px;">
+                                <li>Remove all property listings</li>
+                                <li>Cancel pending bookings</li>
+                                <li>Delete all reviews and images</li>
+                                <li>Clear booking history</li>
+                            </ul>
+                        </p>
+                    </div>
+                    
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash"></i> Yes, Delete Property
+                        </button>
+                    </form>
+                    
+                    <a href="{% url 'modelapp:owner_properties' %}" class="btn btn-secondary btn-lg ms-2">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Analytics - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Analytics Dashboard{% endblock %}
+{% block page_subtitle %}Deep dive into your property performance metrics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- ================= METRICS ================= -->
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                <div class="stat-label">Total Views</div>
+                <div class="stat-value">{{ total_views }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-heart"></i></div>
+                <div class="stat-label">Wishlist</div>
+                <div class="stat-value">{{ total_wishlist }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-label">Bookings</div>
+                <div class="stat-value">{{ total_bookings }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-percent"></i></div>
+                <div class="stat-label">Conversion</div>
+                <div class="stat-value">{{ conversion_rate|floatformat:1 }}%</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= TABLE ================= -->
+    <div class="stat-card mb-4">
+        <h5>Property Performance</h5>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>Views</th>
+                    <th>Bookings</th>
+                    <th>Conversion</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for data in conversion_data %}
+                <tr>
+                    <td>{{ data.name }}</td>
+                    <td>{{ data.views }}</td>
+                    <td>{{ data.bookings }}</td>
+                    <td>{{ data.conversion_rate }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ================= AMENITIES ================= -->
+    <div class="stat-card">
+
+        <h5>Amenity Impact</h5>
+
+        <div class="row">
+
+            {% for data in amenity_performance %}
+            <div class="col-md-4">
+
+                <div style="padding:10px; background:#f8f9fa; border-radius:6px;">
+
+                    <h6>{{ data.property }}</h6>
+
+                    <p>Rating: {{ data.rating }}/5</p>
+
+                    <!-- ✅ FIXED -->
+                    <div class="progress">
+                        <div class="progress-bar"
+                             style="width: {{ data.rating }}0%;">
+                        </div>
+                    </div>
+
+                    <div>
+                        {% for a in data.amenities %}
+                            <span class="badge bg-light text-dark">{{ a }}</span>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

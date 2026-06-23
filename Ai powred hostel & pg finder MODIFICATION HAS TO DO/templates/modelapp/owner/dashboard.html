@@ -1,0 +1,209 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Owner Dashboard - StayFinder{% endblock %}
+
+{% block page_title %}Welcome to Your Owner Panel{% endblock %}
+{% block page_subtitle %}{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}, here's your property overview{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card animate-in">
+                <div class="stat-icon"><i class="fas fa-building"></i></div>
+                <div class="stat-label">Total Properties</div>
+                <div class="stat-value">{{ total_properties }}</div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <a href="{% url 'modelapp:owner_properties' %}" style="color: #667eea; text-decoration: none;">View All</a>
+                </small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card animate-in" style="animation-delay: 0.1s;">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value">{{ total_bookings }}</div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <a href="{% url 'modelapp:owner_bookings' %}" style="color: #667eea; text-decoration: none;">Manage Bookings</a>
+                </small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card animate-in" style="animation-delay: 0.2s;">
+                <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                <div class="stat-label">Total Reviews</div>
+                <div class="stat-value">{{ total_reviews }}</div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <a href="{% url 'modelapp:owner_reviews' %}" style="color: #667eea; text-decoration: none;">View Reviews</a>
+                </small>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card animate-in" style="animation-delay: 0.3s;">
+                <div class="stat-icon"><i class="fas fa-lightbulb"></i></div>
+                <div class="stat-label">AI Insights</div>
+                <div class="stat-value">✓</div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-arrow-right"></i>
+                    <a href="{% url 'modelapp:owner_ai_insights' %}" style="color: #667eea; text-decoration: none;">Get Recommendations</a>
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="row mb-4">
+        <!-- Recent Bookings -->
+        <div class="col-lg-8">
+            <div class="stat-card">
+                <h5 class="mb-3" style="color: #333;">
+                    <i class="fas fa-clock"></i> Recent Bookings
+                </h5>
+                
+                {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Property</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                    <tr>
+                                        <td><strong>{{ booking.user.get_full_name|default:booking.user.username }}</strong></td>
+                                        <td>{{ booking.property.name }}</td>
+                                        <td>₹{{ booking.total_amount }}</td>
+                                        <td>
+                                            {% if booking.booking_status == 'Confirmed' %}
+                                                <span class="badge badge-success">Confirmed</span>
+                                            {% elif booking.booking_status == 'Pending' %}
+                                                <span class="badge badge-warning">Pending</span>
+                                            {% else %}
+                                                <span class="badge badge-info">{{ booking.booking_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-3 text-center">
+                        <a href="{% url 'modelapp:owner_bookings' %}" class="btn btn-sm btn-outline-primary">View All Bookings</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4">No bookings yet. Check back soon!</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Recent Reviews -->
+        <div class="col-lg-4">
+            <div class="stat-card">
+                <h5 class="mb-3" style="color: #333;">
+                    <i class="fas fa-star"></i> Recent Reviews
+                </h5>
+                
+                {% if recent_reviews %}
+                    {% for review in recent_reviews %}
+                        <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                            <small style="color: #666; display: block;">{{ review.comment|truncatewords:15 }}</small>
+                            <small class="text-muted">{{ review.created_at|date:"M d" }}</small>
+                            <div style="margin-top: 5px;">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="fas fa-star" style="color: #f39c12; font-size: 12px;"></i>
+                                    {% else %}
+                                        <i class="far fa-star" style="color: #ddd; font-size: 12px;"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="mt-3 text-center">
+                        <a href="{% url 'modelapp:owner_reviews' %}" class="btn btn-sm btn-outline-primary">View All Reviews</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4">No reviews yet. Focus on quality service!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="stat-card">
+                <h5 class="mb-3" style="color: #333;">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </h5>
+                
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <a href="{% url 'modelapp:add_property' %}" class="btn btn-outline-primary w-100" style="padding: 12px; border-radius: 8px;">
+                            <i class="fas fa-plus"></i><br>
+                            <small>Add Property</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'modelapp:owner_earnings' %}" class="btn btn-outline-success w-100" style="padding: 12px; border-radius: 8px;">
+                            <i class="fas fa-chart-line"></i><br>
+                            <small>View Earnings</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'modelapp:owner_analytics' %}" class="btn btn-outline-info w-100" style="padding: 12px; border-radius: 8px;">
+                            <i class="fas fa-chart-bar"></i><br>
+                            <small>Analytics</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'modelapp:owner_ai_insights' %}" class="btn btn-outline-warning w-100" style="padding: 12px; border-radius: 8px;">
+                            <i class="fas fa-lightbulb"></i><br>
+                            <small>AI Insights</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if not is_verified %}
+        <div class="alert alert-warning mt-4" style="border-left: 4px solid #f39c12;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Account Pending Verification</strong><br>
+            Your owner account is pending admin verification. You can still manage properties, but all features will be unlocked once verified.
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .animate-in {
+        animation: slideInLeft 0.5s ease;
+    }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+</style>
+{% endblock %}

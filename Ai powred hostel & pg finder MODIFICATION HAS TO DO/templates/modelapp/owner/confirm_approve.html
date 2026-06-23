@@ -1,0 +1,54 @@
+{% extends "modelapp/owner/base_owner.html" %}
+
+{% block title %}Approve Booking{% endblock %}
+
+{% block page_title %}Approve Booking Request{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="stat-card" style="border-left: 6px solid #27ae60;">
+                <div style="text-align: center; padding: 20px 0;">
+                    <i class="fas fa-check-circle" style="font-size: 60px; color: #27ae60; margin-bottom: 20px;"></i>
+                    
+                    <h4 style="color: #333; margin-bottom: 10px;">Approve This Booking?</h4>
+                    
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 6px; margin-bottom: 20px; text-align: left;">
+                        <div class="mb-3">
+                            <strong>Tenant:</strong><br>
+                            {{ booking.user.get_full_name|default:booking.user.username }}<br>
+                            <small class="text-muted">{{ booking.user.email }}</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>Property:</strong><br>
+                            {{ booking.property.name }}<br>
+                            <small class="text-muted">{{ booking.property.city }}, {{ booking.property.area }}</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>Booking Details:</strong><br>
+                            Amount: <span style="color: #667eea; font-weight: bold;">₹{{ booking.total_amount }}</span><br>
+                            Payment Option: {{ booking.get_payment_option_display }}
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted mb-4">Once approved, the tenant will receive a confirmation notification.</p>
+                    
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check"></i> Approve Booking
+                        </button>
+                    </form>
+                    
+                    <a href="{% url 'modelapp:owner_bookings' %}" class="btn btn-secondary btn-lg ms-2">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.notify-page{
+    min-height:100vh;
+    padding:35px 0 45px;
+    background:linear-gradient(135deg,#eef2ff,#f8fafc,#ecfeff);
+}
+
+.notify-wrap{
+    max-width:950px;
+    margin:auto;
+}
+
+.notify-hero{
+    background:linear-gradient(135deg,#4f46e5,#7c3aed,#06b6d4);
+    border-radius:26px;
+    padding:28px 24px;
+    color:white;
+    margin-bottom:22px;
+    box-shadow:0 20px 50px rgba(79,70,229,.20);
+}
+
+.notify-badge{
+    display:inline-flex;
+    gap:8px;
+    padding:8px 14px;
+    border-radius:50px;
+    background:rgba(255,255,255,.16);
+    font-size:13px;
+    font-weight:800;
+    margin-bottom:10px;
+}
+
+.notify-title{
+    font-size:30px;
+    font-weight:900;
+    margin-bottom:6px;
+}
+
+.notify-subtitle{
+    color:rgba(255,255,255,.92);
+    margin-bottom:0;
+}
+
+.notify-actions{
+    margin-top:16px;
+}
+
+.mark-btn{
+    display:inline-block;
+    padding:10px 16px;
+    border-radius:50px;
+    background:white;
+    color:#4f46e5;
+    font-weight:900;
+    text-decoration:none;
+}
+
+.notify-card{
+    background:rgba(255,255,255,.88);
+    border-radius:24px;
+    padding:18px;
+    border:1px solid #e2e8f0;
+    box-shadow:0 18px 40px rgba(15,23,42,.08);
+}
+
+.section-heading{
+    font-size:20px;
+    font-weight:900;
+    color:#0f172a;
+    margin:12px 0 16px;
+}
+
+.notify-item{
+    display:flex;
+    gap:14px;
+    padding:16px;
+    border-radius:18px;
+    background:linear-gradient(135deg,#ffffff,#f8fafc);
+    border:1px solid #e2e8f0;
+    box-shadow:0 10px 24px rgba(15,23,42,.05);
+    transition:.3s ease;
+    margin-bottom:14px;
+}
+
+.notify-item:hover{
+    transform:translateY(-3px);
+}
+
+.notify-item.unread{
+    border-left:6px solid #4f46e5;
+}
+
+.notify-icon{
+    width:50px;
+    height:50px;
+    min-width:50px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#ede9fe,#dbeafe);
+    color:#4f46e5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+}
+
+.notify-icon.success{
+    background:#dcfce7;
+    color:#16a34a;
+}
+
+.notify-icon.warning{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.notify-icon.overdue{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.notify-content{
+    flex:1;
+}
+
+.notify-message{
+    margin:0 0 6px;
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+    line-height:1.6;
+}
+
+.notify-title-small{
+    font-size:15px;
+    font-weight:900;
+    color:#0f172a;
+    margin-bottom:4px;
+}
+
+.notify-time{
+    font-size:12px;
+    color:#64748b;
+}
+
+.priority-badge{
+    display:inline-block;
+    margin-top:8px;
+    padding:5px 10px;
+    border-radius:50px;
+    font-size:11px;
+    font-weight:900;
+}
+
+.badge-reminder{
+    background:#e0e7ff;
+    color:#4338ca;
+}
+
+.badge-success{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.badge-warning{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.badge-overdue{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.ai-reminder-box{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    border-radius:22px;
+    padding:22px;
+    margin-bottom:20px;
+    box-shadow:0 18px 40px rgba(15,23,42,.22);
+}
+
+.ai-reminder-title{
+    font-size:20px;
+    font-weight:900;
+    margin-bottom:10px;
+}
+
+.ai-reminder-text{
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:16px;
+    padding:14px;
+    line-height:1.7;
+    font-size:14px;
+}
+
+.empty-state{
+    text-align:center;
+    padding:36px 18px;
+    border-radius:20px;
+    background:linear-gradient(135deg,#ffffff,#f8fafc);
+    border:1px dashed #cbd5e1;
+}
+
+.empty-icon{
+    width:72px;
+    height:72px;
+    margin:0 auto 14px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#eef2ff,#dbeafe);
+    color:#4f46e5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+}
+
+.empty-title{
+    font-size:18px;
+    font-weight:900;
+    color:#0f172a;
+}
+
+.empty-text{
+    font-size:14px;
+    color:#64748b;
+}
+
+@media(max-width:767px){
+    .notify-title{
+        font-size:24px;
+    }
+
+    .notify-item{
+        padding:14px;
+    }
+
+    .notify-icon{
+        width:44px;
+        height:44px;
+        min-width:44px;
+        font-size:19px;
+    }
+}
+</style>
+
+<div class="notify-page">
+    <div class="container">
+        <div class="notify-wrap">
+
+            <div class="notify-hero">
+                <div class="notify-badge">
+                    🔔 AI Notifications
+                </div>
+
+                <h2 class="notify-title">
+                    Smart Payment & Booking Alerts
+                </h2>
+
+                <p class="notify-subtitle">
+                    Check booking updates, wishlist alerts, payment reminders, installment warnings, and overdue notifications.
+                </p>
+
+                {% if unread_count and unread_count > 0 %}
+                <div class="notify-actions">
+                    <a href="?mark_read=1" class="mark-btn">
+                        ✅ Mark All As Read
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="ai-reminder-box">
+                <div class="ai-reminder-title">
+                    🤖 AI Reminder Assistant
+                </div>
+
+                <div class="ai-reminder-text">
+                    AI checks your payment due dates and creates reminders before the due date.
+                    You will receive soft reminder, warning reminder, due-date alert, and overdue alert automatically.
+                </div>
+            </div>
+
+            <div class="notify-card">
+
+                <div class="section-heading">
+                    💳 Payment Notifications
+                </div>
+
+                {% for n in payment_notifications %}
+
+                    <div class="notify-item {% if not n.is_read %}unread{% endif %}">
+
+                        {% if n.notification_type == "Success" %}
+                            <div class="notify-icon success">✅</div>
+                        {% elif n.notification_type == "Warning" %}
+                            <div class="notify-icon warning">⚠️</div>
+                        {% elif n.notification_type == "Overdue" %}
+                            <div class="notify-icon overdue">🚨</div>
+                        {% else %}
+                            <div class="notify-icon">🤖</div>
+                        {% endif %}
+
+                        <div class="notify-content">
+
+                            <div class="notify-title-small">
+                                {{ n.title }}
+                            </div>
+
+                            <p class="notify-message">
+                                {{ n.message }}
+                            </p>
+
+                            <small class="notify-time">
+                                🕒 {{ n.created_at }}
+                            </small>
+
+                            {% if n.notification_type == "Success" %}
+                                <div class="priority-badge badge-success">Success</div>
+                            {% elif n.notification_type == "Warning" %}
+                                <div class="priority-badge badge-warning">Warning</div>
+                            {% elif n.notification_type == "Overdue" %}
+                                <div class="priority-badge badge-overdue">Overdue</div>
+                            {% else %}
+                                <div class="priority-badge badge-reminder">Reminder</div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">💳</div>
+                        <h4 class="empty-title">No Payment Notifications</h4>
+                        <p class="empty-text">
+                            Payment reminders and installment alerts will appear here.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+                <div class="section-heading">
+                    🔔 General Notifications
+                </div>
+
+                {% for n in notifications %}
+
+                    <div class="notify-item {% if not n.is_read %}unread{% endif %}">
+                        <div class="notify-icon">
+                            🔔
+                        </div>
+
+                        <div class="notify-content">
+                            <p class="notify-message">
+                                {{ n.message }}
+                            </p>
+
+                            <small class="notify-time">
+                                🕒 {{ n.created_at }}
+                            </small>
+                        </div>
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-state">
+                        <div class="empty-icon">🔕</div>
+                        <h4 class="empty-title">No General Notifications</h4>
+                        <p class="empty-text">
+                            Booking, wishlist, and activity updates will appear here.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .about-page {
+        padding: 50px 0;
+        animation: fadeUp 0.8s ease;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes softFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+
+    .about-section {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 28px;
+        padding: 35px 28px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-section::before {
+        content: "";
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 170px;
+        height: 170px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+        animation: softFloat 6s ease-in-out infinite;
+    }
+
+    .about-section::after {
+        content: "";
+        position: absolute;
+        bottom: -60px;
+        left: -60px;
+        width: 190px;
+        height: 190px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+        animation: softFloat 7s ease-in-out infinite;
+    }
+
+    .about-content-wrap {
+        position: relative;
+        z-index: 2;
+    }
+
+    .about-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .about-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 18px;
+    }
+
+    .about-text {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .about-points {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0;
+        display: grid;
+        gap: 10px;
+    }
+
+    .about-points li {
+        background: rgba(255,255,255,0.75);
+        border: 1px solid rgba(255,255,255,0.9);
+        border-radius: 14px;
+        padding: 12px 14px;
+        color: #334155;
+        font-weight: 500;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+        transition: all 0.35s ease;
+    }
+
+    .about-points li:hover {
+        transform: translateX(4px);
+        background: #ffffff;
+    }
+
+    .contact-btn {
+        border: none;
+        border-radius: 50px;
+        padding: 11px 22px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        transition: all 0.35s ease;
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.18);
+    }
+
+    .contact-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px rgba(79, 70, 229, 0.24);
+        color: white;
+    }
+
+    .slider-card {
+        position: relative;
+        z-index: 2;
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .about-slider {
+        position: relative;
+        width: 100%;
+        height: 420px;
+        overflow: hidden;
+    }
+
+    .slider-track {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+    }
+
+    .slide {
+        min-width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform: scale(1);
+        transition: transform 1.6s ease;
+    }
+
+    .slide.active img {
+        transform: scale(1.05);
+    }
+
+    .slider-overlay {
+        position: absolute;
+        inset: auto 0 0 0;
+        padding: 18px;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0));
+        color: white;
+        z-index: 2;
+    }
+
+    .slider-overlay h5 {
+        margin-bottom: 4px;
+        font-weight: 800;
+    }
+
+    .slider-overlay p {
+        margin-bottom: 0;
+        font-size: 13px;
+        opacity: 0.95;
+    }
+
+    .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.92);
+        color: #0f172a;
+        font-size: 18px;
+        z-index: 3;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
+        transition: all 0.35s ease;
+    }
+
+    .slider-btn:hover {
+        background: #0d6efd;
+        color: #fff;
+        transform: translateY(-50%) scale(1.08);
+    }
+
+    .slider-btn.prev {
+        left: 14px;
+    }
+
+    .slider-btn.next {
+        right: 14px;
+    }
+
+    .slider-dots {
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        z-index: 3;
+    }
+
+    .slider-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.65);
+        transition: all 0.35s ease;
+        padding: 0;
+    }
+
+    .slider-dot.active {
+        background: #ffffff;
+        transform: scale(1.25);
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.18);
+    }
+
+    @media (max-width: 991px) {
+        .about-title {
+            font-size: 1.7rem;
+        }
+
+        .about-slider {
+            height: 340px;
+            margin-bottom: 20px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .about-page {
+            padding: 30px 0;
+        }
+
+        .about-section {
+            padding: 22px 16px;
+        }
+
+        .about-title {
+            font-size: 1.4rem;
+        }
+
+        .about-slider {
+            height: 260px;
+        }
+
+        .slider-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 15px;
+        }
+    }
+</style>
+
+<section class="about-page">
+    <div class="container">
+        <div class="about-section">
+            <div class="row align-items-center">
+
+                <div class="col-lg-6 col-md-12 mb-4 mb-lg-0">
+                    <div class="slider-card">
+                        <div class="about-slider" id="aboutSlider">
+                            <div class="slider-track" id="sliderTrack">
+
+                                <div class="slide active">
+                                    <img src="https://dummyimage.com/800x500/0d6efd/ffffff&text=AI+Hostel+%26+PG+Finder" alt="AI Hostel and PG Finder">
+                                    <div class="slider-overlay">
+                                        <h5>Smart Search Experience</h5>
+                                        <p>Find the best hostel and PG options based on budget, location, and amenities.</p>
+                                    </div>
+                                </div>
+
+                                <div class="slide">
+                                    <img src="https://dummyimage.com/800x500/4f46e5/ffffff&text=Verified+Listings" alt="Verified Listings">
+                                    <div class="slider-overlay">
+                                        <h5>Verified Properties</h5>
+                                        <p>Explore trusted listings with secure details, reviews, and better transparency.</p>
+                                    </div>
+                                </div>
+
+                                <div class="slide">
+                                    <img src="https://dummyimage.com/800x500/2563eb/ffffff&text=AI+Recommendations" alt="AI Recommendations">
+                                    <div class="slider-overlay">
+                                        <h5>AI Recommendations</h5>
+                                        <p>Get intelligent suggestions that match student needs, safety, and pricing.</p>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <button class="slider-btn prev" type="button" onclick="moveSlide(-1)">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+
+                            <button class="slider-btn next" type="button" onclick="moveSlide(1)">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+
+                            <div class="slider-dots">
+                                <button class="slider-dot active" type="button" onclick="goToSlide(0)"></button>
+                                <button class="slider-dot" type="button" onclick="goToSlide(1)"></button>
+                                <button class="slider-dot" type="button" onclick="goToSlide(2)"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-12">
+                    <div class="about-content-wrap">
+                        <span class="about-badge">About The System</span>
+
+                        <h2 class="about-title">AI-Powered Hostel & PG Finder</h2>
+
+                        <p class="about-text">
+                            This platform is designed to help students and users find the right hostel or PG stay
+                            with the support of artificial intelligence. It makes searching easier by offering smart
+                            recommendations, verified property details, and a user-friendly experience in one place.
+                        </p>
+
+                        <ul class="about-points">
+                            <li>✅ Find hostels and PGs based on budget, location, and required amenities.</li>
+                            <li>✅ Get AI-powered recommendations for safer and more suitable stays.</li>
+                            <li>✅ View verified listings, helpful details, and an intuitive user dashboard.</li>
+                        </ul>
+
+                        <a href="{% url 'myapp:feedback' %}" class="btn contact-btn">
+                            Contact Us
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    let currentSlide = 0;
+    const track = document.getElementById("sliderTrack");
+    const slides = document.querySelectorAll(".slide");
+    const dots = document.querySelectorAll(".slider-dot");
+    const totalSlides = slides.length;
+    let autoSlide;
+
+    function updateSlider() {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+        slides.forEach((slide, index) => {
+            slide.classList.toggle("active", index === currentSlide);
+        });
+
+        dots.forEach((dot, index) => {
+            dot.classList.toggle("active", index === currentSlide);
+        });
+    }
+
+    function moveSlide(step) {
+        currentSlide = (currentSlide + step + totalSlides) % totalSlides;
+        updateSlider();
+        resetAutoSlide();
+    }
+
+    function goToSlide(index) {
+        currentSlide = index;
+        updateSlider();
+        resetAutoSlide();
+    }
+
+    function startAutoSlide() {
+        autoSlide = setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateSlider();
+        }, 4000);
+    }
+
+    function resetAutoSlide() {
+        clearInterval(autoSlide);
+        startAutoSlide();
+    }
+
+    const slider = document.getElementById("aboutSlider");
+
+    slider.addEventListener("mouseenter", () => clearInterval(autoSlide));
+    slider.addEventListener("mouseleave", () => startAutoSlide());
+
+    updateSlider();
+    startAutoSlide();
+</script>
+
+{% endblock %}

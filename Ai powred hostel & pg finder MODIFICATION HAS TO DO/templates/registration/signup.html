@@ -1,0 +1,1038 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+    .signup-page {
+        padding-top: 24px;
+        padding-bottom: 40px;
+        overflow-x: hidden;
+    }
+
+    .signup-hero {
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        border-radius: 28px;
+        padding: 28px 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .signup-hero::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 160px;
+        height: 160px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 50%;
+    }
+
+    .signup-hero::after {
+        content: "";
+        position: absolute;
+        bottom: -45px;
+        left: -45px;
+        width: 190px;
+        height: 190px;
+        background: rgba(79, 70, 229, 0.08);
+        border-radius: 50%;
+    }
+
+    .signup-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .signup-badge {
+        display: inline-block;
+        background: white;
+        color: #0d6efd;
+        border-radius: 50px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        margin-bottom: 10px;
+    }
+
+    .signup-title {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .signup-text {
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        max-width: 680px;
+    }
+
+    .signup-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .signup-right {
+        position: sticky;
+        top: 90px;
+    }
+
+    .form-card,
+    .info-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #eef2f7;
+        box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07);
+    }
+
+    .form-card {
+        padding: 24px;
+    }
+
+    .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .brand-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 800;
+        box-shadow: 0 10px 20px rgba(13, 110, 253, 0.2);
+    }
+
+    .brand-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0;
+    }
+
+    .brand-tagline {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .form-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .form-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        margin: 20px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+    }
+
+    .form-card input,
+    .form-card select,
+    .form-card textarea {
+        border-radius: 14px !important;
+        border: 1px solid #dbe2ea !important;
+        padding: 11px 14px !important;
+        font-size: 14px !important;
+        box-shadow: none !important;
+    }
+
+    .form-card input:focus,
+    .form-card select:focus {
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.12) !important;
+    }
+
+    .role-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 4px;
+    }
+
+    .role-card {
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px 12px;
+        cursor: pointer;
+        text-align: center;
+        position: relative;
+        background: #fafafa;
+        transition: 0.3s;
+    }
+
+    .role-card:hover {
+        border-color: #93c5fd;
+        background: #f0f7ff;
+        transform: translateY(-2px);
+    }
+
+    .role-card.active {
+        border-color: #0d6efd;
+        background: linear-gradient(135deg, #eff6ff, #eef2ff);
+        box-shadow: 0 6px 16px rgba(13, 110, 253, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .role-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .role-icon {
+        font-size: 1.6rem;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .role-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: #0f172a;
+        display: block;
+    }
+
+    .role-desc {
+        font-size: 11.5px;
+        color: #64748b;
+        margin-top: 2px;
+        display: block;
+    }
+
+    .role-card.active .role-name {
+        color: #0d6efd;
+    }
+
+    .role-check {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #0d6efd;
+        color: white;
+        font-size: 10px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .role-card.active .role-check {
+        display: flex;
+    }
+
+    .file-upload-area {
+        border: 2px dashed #c7d2fe;
+        border-radius: 16px;
+        padding: 18px 14px;
+        text-align: center;
+        cursor: pointer;
+        background: #f8faff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .file-upload-area:hover {
+        border-color: #0d6efd;
+        background: #eff6ff;
+    }
+
+    .file-upload-area.has-file {
+        border-color: #22c55e;
+        background: #f0fdf4;
+    }
+
+    .file-upload-area input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    .upload-icon {
+        font-size: 1.8rem;
+        color: #0d6efd;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .upload-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f172a;
+        display: block;
+    }
+
+    .upload-subtext {
+        font-size: 11.5px;
+        color: #94a3b8;
+        margin-top: 2px;
+        display: block;
+    }
+
+    .file-preview {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-top: 8px;
+        border: 1px solid #bbf7d0;
+    }
+
+    .file-preview.show {
+        display: flex;
+    }
+
+    .file-preview-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: #16a34a;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .verify-notice {
+        background: linear-gradient(135deg, #fffbeb, #fef9c3);
+        border: 1px solid #fde68a;
+        border-radius: 14px;
+        padding: 12px 14px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        margin-top: 16px;
+    }
+
+    .verify-notice-icon {
+        font-size: 1.1rem;
+        color: #d97706;
+    }
+
+    .verify-notice-text {
+        font-size: 12.5px;
+        color: #92400e;
+        line-height: 1.5;
+    }
+
+    .verify-notice-text strong {
+        font-weight: 700;
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .signup-btn {
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        font-weight: 800;
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    .signup-btn:hover {
+        box-shadow: 0 12px 24px rgba(79, 70, 229, 0.25);
+    }
+
+    .error-box {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 14px;
+        margin-top: 16px;
+        font-weight: 600;
+    }
+
+    .error-box ul {
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+
+    .progress-top {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        width: 0%;
+        background: linear-gradient(90deg, #0d6efd, #4f46e5);
+        z-index: 9999;
+        transition: width 0.5s;
+    }
+
+    .aadhaar-dots {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 4px;
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .aadhaar-seg {
+        background: #f1f5f9;
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-family: monospace;
+        letter-spacing: 2px;
+        font-size: 12px;
+        color: #475569;
+    }
+
+    .aadhaar-seg.filled {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .info-card {
+        padding: 20px;
+    }
+
+    .info-section-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 12px;
+    }
+
+    .step-item,
+    .benefit-item {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-bottom: 1px solid #f1f5f9;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .step-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #4f46e5);
+        color: white;
+        font-size: 11px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .step-text {
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    .step-text strong {
+        color: #0f172a;
+    }
+
+    .login-link-box {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 13.5px;
+        color: #64748b;
+    }
+
+    .login-link-box a {
+        color: #0d6efd;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    @media (max-width: 991px) {
+        .signup-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .signup-right {
+            position: static;
+        }
+    }
+</style>
+
+<div id="progressBar" class="progress-top"></div>
+
+<div class="container signup-page">
+
+    <div class="signup-hero animate__animated animate__fadeInDown">
+        <div class="signup-hero-content">
+            <span class="signup-badge">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+            </span>
+            <h1 class="signup-title">Join StayFinder</h1>
+            <p class="signup-text">
+                Create your account to explore verified hostels and PGs, save properties to wishlist,
+                review stays, and manage your bookings easily.
+            </p>
+        </div>
+    </div>
+
+    <div class="signup-grid">
+
+        <div class="signup-left animate__animated animate__fadeInLeft">
+            <div class="form-card">
+
+                <div class="form-head">
+                    <div class="brand-row">
+                        <div class="brand-logo">S</div>
+                        <div>
+                            <p class="brand-name">StayFinder</p>
+                            <p class="brand-tagline">Smart way to find your perfect stay</p>
+                        </div>
+                    </div>
+
+                    <h2 class="form-title">Create your account ✨</h2>
+                    <p class="form-subtitle">
+                        Join and explore hostels & PGs in a clean modern experience.
+                    </p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="signupForm">
+                    {% csrf_token %}
+
+                    <div class="section-label">
+                        <i class="bi bi-person me-1"></i> Basic Info
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            {% for field in form.visible_fields %}
+                                {% if field.name != "role" and field.name != "aadhaar_number" and field.name != "id_proof" %}
+                                    {% if forloop.counter0|divisibleby:2 %}
+                                        <div class="mb-2 field-wrap">
+                                            {{ field|as_crispy_field }}
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            {% for field in form.visible_fields %}
+                                {% if field.name != "role" and field.name != "aadhaar_number" and field.name != "id_proof" %}
+                                    {% if not forloop.counter0|divisibleby:2 %}
+                                        <div class="mb-2 field-wrap">
+                                            {{ field|as_crispy_field }}
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    <div class="section-label">
+                        <i class="bi bi-shield-check me-1"></i> Identity Verification
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:13px;font-weight:600;color:#374151;">
+                            Aadhaar / ID Number
+                        </label>
+
+                        <input
+                            type="text"
+                            name="aadhaar_number"
+                            id="aadhaarInput"
+                            class="form-control"
+                            placeholder="XXXX XXXX XXXX"
+                            maxlength="14"
+                            inputmode="numeric"
+                            value="{{ form.aadhaar_number.value|default:'' }}"
+                            style="border-radius:14px;border:1px solid #dbe2ea;padding:11px 14px;font-size:14px;letter-spacing:2px;font-family:monospace;"
+                        >
+
+                        {% if form.aadhaar_number.errors %}
+                            <div class="text-danger mt-1" style="font-size:13px;">
+                                {% for error in form.aadhaar_number.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="aadhaar-dots mt-1" id="aadhaarDisplay">
+                            <span class="aadhaar-seg" id="seg0">····</span>
+                            <span style="color:#cbd5e1;line-height:1.6;">–</span>
+                            <span class="aadhaar-seg" id="seg1">····</span>
+                            <span style="color:#cbd5e1;line-height:1.6;">–</span>
+                            <span class="aadhaar-seg" id="seg2">····</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:13px;font-weight:600;color:#374151;">
+                            ID Proof Upload
+                            <span style="color:#94a3b8;font-weight:400;">
+                                (Aadhaar, PAN, Passport, Voter ID)
+                            </span>
+                        </label>
+
+                        <div class="file-upload-area" id="uploadArea">
+                            <input
+                                type="file"
+                                name="id_proof"
+                                id="idProofFile"
+                                accept="image/*,.pdf"
+                            >
+                            <span class="upload-icon">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                            </span>
+                            <span class="upload-text">Click or drag & drop your ID proof</span>
+                            <span class="upload-subtext">JPG, PNG or PDF · Max 5 MB</span>
+                        </div>
+
+                        {% if form.id_proof.errors %}
+                            <div class="text-danger mt-1" style="font-size:13px;">
+                                {% for error in form.id_proof.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="file-preview" id="filePreview">
+                            <i class="bi bi-file-earmark-check" style="color:#22c55e;font-size:1.1rem;"></i>
+                            <span class="file-preview-name" id="fileName">—</span>
+                            <span id="removeFile" style="cursor:pointer;color:#94a3b8;font-size:13px;" title="Remove">
+                                <i class="bi bi-x-circle"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="section-label">
+                        <i class="bi bi-person-badge me-1"></i> I am a...
+                    </div>
+
+                    <div class="role-selector mb-2">
+
+                        <label class="role-card {% if form.role.value == 'user' or not form.role.value %}active{% endif %}" data-role="user">
+                            <input
+                                type="radio"
+                                name="role"
+                                value="user"
+                                {% if form.role.value == 'user' or not form.role.value %}checked{% endif %}
+                            >
+                            <span class="role-check">
+                                <i class="bi bi-check"></i>
+                            </span>
+                            <span class="role-icon">🏠</span>
+                            <span class="role-name">User</span>
+                            <span class="role-desc">Looking for hostel or PG accommodation</span>
+                        </label>
+
+                        <label class="role-card {% if form.role.value == 'owner' %}active{% endif %}" data-role="owner">
+                            <input
+                                type="radio"
+                                name="role"
+                                value="owner"
+                                {% if form.role.value == 'owner' %}checked{% endif %}
+                            >
+                            <span class="role-check">
+                                <i class="bi bi-check"></i>
+                            </span>
+                            <span class="role-icon">🏢</span>
+                            <span class="role-name">Owner</span>
+                            <span class="role-desc">List and manage PG / hostel properties</span>
+                        </label>
+
+                    </div>
+
+                    {% if form.role.errors %}
+                        <div class="text-danger mt-1" style="font-size:13px;">
+                            {% for error in form.role.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="verify-notice" id="verifyNotice">
+                        <span class="verify-notice-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </span>
+                        <div class="verify-notice-text">
+                            <strong id="verifyTitle">Account Pending Verification</strong>
+                            <span id="verifyMsg">
+                                Your account will be created instantly. Your ID proof will be reviewed by our admin team.
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if form.errors %}
+                        <div class="error-box animate__animated animate__headShake">
+
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Please fix the following errors:
+
+                            <ul class="mt-2 text-start" style="font-size:13px;">
+
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>
+                                            <strong>{{ field.label }}:</strong>
+                                            {{ error }}
+                                        </li>
+                                    {% endfor %}
+                                {% endfor %}
+
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        <button type="submit" id="signupBtn" class="signup-btn">
+                            <span id="btnText">
+                                <i class="bi bi-person-check me-2"></i>Create Account
+                            </span>
+                            <span id="spinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="login-link-box">
+                    Already have an account?
+                    <a href="{% url 'modelapp:login' %}">Login</a>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="signup-right animate__animated animate__fadeInRight">
+
+            <div class="info-card mb-3">
+                <p class="info-section-title">
+                    <i class="bi bi-list-check me-2 text-primary"></i>How it works
+                </p>
+
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">
+                        <strong>Fill in your details</strong><br>
+                        Name, phone & email required
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">
+                        <strong>Upload ID Proof</strong><br>
+                        Aadhaar, PAN, Passport or Voter ID
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">
+                        <strong>Choose your role</strong><br>
+                        User or Owner
+                    </div>
+                </div>
+
+                <div class="step-item" style="border:none;">
+                    <div class="step-num">4</div>
+                    <div class="step-text">
+                        <strong>Admin verifies</strong><br>
+                        Owner gets approval after verification
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <p class="info-section-title">
+                    <i class="bi bi-shield-lock me-2 text-primary"></i>Why we verify?
+                </p>
+
+                <div class="benefit-item">
+                    <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                    <span>Ensures only genuine owners list properties</span>
+                </div>
+
+                <div class="benefit-item">
+                    <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                    <span>Protects tenants from fake listings</span>
+                </div>
+
+                <div class="benefit-item" style="border:none;">
+                    <i class="bi bi-check-circle-fill text-primary mt-1"></i>
+                    <span>ID proof is used only for verification</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("signupForm");
+    const btn = document.getElementById("signupBtn");
+    const spinner = document.getElementById("spinner");
+    const text = document.getElementById("btnText");
+    const progress = document.getElementById("progressBar");
+
+    if (form) {
+        form.addEventListener("submit", function () {
+            if (spinner) spinner.classList.remove("d-none");
+
+            if (text) {
+                text.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Creating Account...';
+            }
+
+            if (btn) btn.disabled = true;
+
+            if (progress) {
+                progress.style.width = "40%";
+
+                setTimeout(function () {
+                    progress.style.width = "75%";
+                }, 300);
+
+                setTimeout(function () {
+                    progress.style.width = "95%";
+                }, 800);
+            }
+        });
+    }
+
+    document.querySelectorAll("input[type='password']").forEach(function (input) {
+        if (input.parentElement.classList.contains("password-wrap")) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "password-wrap";
+        wrapper.style.position = "relative";
+
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const toggle = document.createElement("span");
+        toggle.className = "password-toggle";
+        toggle.innerHTML = '<i class="bi bi-eye"></i>';
+        toggle.style.position = "absolute";
+        toggle.style.right = "14px";
+        toggle.style.top = "50%";
+        toggle.style.transform = "translateY(-50%)";
+        toggle.style.cursor = "pointer";
+        toggle.style.color = "#64748b";
+
+        wrapper.appendChild(toggle);
+
+        toggle.addEventListener("click", function () {
+            const isPwd = input.type === "password";
+            input.type = isPwd ? "text" : "password";
+
+            toggle.innerHTML = isPwd
+                ? '<i class="bi bi-eye-slash"></i>'
+                : '<i class="bi bi-eye"></i>';
+        });
+    });
+
+    const aadhaarInput = document.getElementById("aadhaarInput");
+    const segs = [
+        document.getElementById("seg0"),
+        document.getElementById("seg1"),
+        document.getElementById("seg2")
+    ];
+
+    function formatAadhaarInput() {
+        if (!aadhaarInput) return;
+
+        let raw = aadhaarInput.value.replace(/\D/g, "").slice(0, 12);
+        aadhaarInput.value = raw.replace(/(.{4})/g, "$1 ").trim();
+
+        for (let i = 0; i < 3; i++) {
+            let chunk = raw.slice(i * 4, i * 4 + 4);
+
+            if (segs[i]) {
+                segs[i].textContent = chunk.padEnd(4, "·");
+                segs[i].classList.toggle("filled", chunk.length === 4);
+            }
+        }
+    }
+
+    if (aadhaarInput) {
+        formatAadhaarInput();
+
+        aadhaarInput.addEventListener("input", function () {
+            formatAadhaarInput();
+        });
+    }
+
+    const uploadArea = document.getElementById("uploadArea");
+    const fileInput = document.getElementById("idProofFile");
+    const filePreview = document.getElementById("filePreview");
+    const fileName = document.getElementById("fileName");
+    const removeFile = document.getElementById("removeFile");
+
+    function showFile(file) {
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("File size exceeds 5 MB. Please upload a smaller file.");
+
+            if (fileInput) fileInput.value = "";
+            return;
+        }
+
+        if (fileName) fileName.textContent = file.name;
+        if (filePreview) filePreview.classList.add("show");
+        if (uploadArea) uploadArea.classList.add("has-file");
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener("change", function () {
+            if (this.files.length > 0) {
+                showFile(this.files[0]);
+            }
+        });
+    }
+
+    if (removeFile) {
+        removeFile.addEventListener("click", function (e) {
+            e.stopPropagation();
+
+            if (fileInput) fileInput.value = "";
+            if (filePreview) filePreview.classList.remove("show");
+            if (uploadArea) uploadArea.classList.remove("has-file");
+        });
+    }
+
+    if (uploadArea) {
+        uploadArea.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            uploadArea.classList.add("dragover");
+        });
+
+        uploadArea.addEventListener("dragleave", function () {
+            uploadArea.classList.remove("dragover");
+        });
+
+        uploadArea.addEventListener("drop", function (e) {
+            e.preventDefault();
+            uploadArea.classList.remove("dragover");
+
+            const file = e.dataTransfer.files[0];
+
+            if (file && fileInput) {
+                fileInput.files = e.dataTransfer.files;
+                showFile(file);
+            }
+        });
+    }
+
+    const roleCards = document.querySelectorAll(".role-card");
+    const verifyTitle = document.getElementById("verifyTitle");
+    const verifyMsg = document.getElementById("verifyMsg");
+
+    const roleMessages = {
+        user: {
+            title: "Account Pending Verification",
+            msg: "Your account will be created instantly. Your ID proof will be reviewed by our admin team."
+        },
+        owner: {
+            title: "Owner Verification Required",
+            msg: "Owner accounts require admin approval before listing properties."
+        }
+    };
+
+    function updateRoleUI(value) {
+        roleCards.forEach(function (card) {
+            card.classList.remove("active");
+        });
+
+        const selectedRadio = document.querySelector('input[name="role"][value="' + value + '"]');
+
+        if (selectedRadio) {
+            selectedRadio.checked = true;
+
+            const selectedCard = selectedRadio.closest(".role-card");
+            if (selectedCard) selectedCard.classList.add("active");
+        }
+
+        if (roleMessages[value]) {
+            if (verifyTitle) verifyTitle.textContent = roleMessages[value].title;
+            if (verifyMsg) verifyMsg.textContent = roleMessages[value].msg;
+        }
+    }
+
+    roleCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+            const radio = card.querySelector('input[name="role"]');
+
+            if (radio) {
+                updateRoleUI(radio.value);
+            }
+        });
+    });
+
+    document.querySelectorAll('input[name="role"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+            updateRoleUI(this.value);
+        });
+
+        if (radio.checked) {
+            updateRoleUI(radio.value);
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

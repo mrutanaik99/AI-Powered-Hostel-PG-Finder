@@ -1,0 +1,133 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}AI Insights - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}AI-Powered Insights & Recommendations{% endblock %}
+{% block page_subtitle %}Get smart suggestions to improve your business{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="stat-card" style="border-left: 6px solid #667eea;">
+                <div class="stat-icon"><i class="fas fa-lightbulb"></i></div>
+                <div class="stat-label">Active Insights</div>
+                <div class="stat-value">{{ total_insights }}</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="stat-card" style="border-left: 6px solid #27ae60;">
+                <div class="stat-icon"><i class="fas fa-target"></i></div>
+                <div class="stat-label">Recommendations</div>
+                <div class="stat-value">{{ total_recommendations }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Insights Section -->
+    {% if insights %}
+        <h5 style="color: #333; margin-bottom: 20px; font-weight: bold;">
+            <i class="fas fa-lightbulb"></i> Current Insights
+        </h5>
+        
+        <div class="row mb-4">
+            {% for insight in insights %}
+                <div class="col-md-6 mb-3">
+                    <div class="stat-card">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <h6 style="margin: 0; color: #333;">{{ insight.property }}</h6>
+                            {% if insight.type == 'positive' %}
+                                <i class="fas fa-check-circle" style="color: #27ae60; font-size: 20px;"></i>
+                            {% elif insight.type == 'neutral' %}
+                                <i class="fas fa-info-circle" style="color: #f39c12; font-size: 20px;"></i>
+                            {% else %}
+                                <i class="fas fa-exclamation-circle" style="color: #e74c3c; font-size: 20px;"></i>
+                            {% endif %}
+                        </div>
+                        
+                        <p style="color: #555; margin: 0; font-size: 14px;">{{ insight.message }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <!-- Recommendations Section -->
+    {% if recommendations %}
+        <h5 style="color: #333; margin-bottom: 20px; font-weight: bold;">
+            <i class="fas fa-target"></i> Action Recommendations
+        </h5>
+        
+        {% regroup recommendations by property as property_recs %}
+        {% for property_group in property_recs %}
+            <div class="stat-card mb-3">
+                <h6 style="color: #667eea; margin-bottom: 15px; font-weight: bold;">📍 {{ property_group.grouper }}</h6>
+                
+                {% for rec in property_group.list %}
+                    <div style="background: {% if rec.priority == 'high' %}#fff3cd{% elif rec.priority == 'medium' %}#d1ecf1{% else %}#f8f9fa{% endif %}; padding: 12px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid {% if rec.priority == 'high' %}#f39c12{% elif rec.priority == 'medium' %}#17a2b8{% else %}#ddd{% endif %};">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <strong style="font-size: 13px;">
+                                    {% if rec.type == 'pricing' %}
+                                        💰 Pricing Optimization
+                                    {% elif rec.type == 'amenity' %}
+                                        ⭐ Amenity Upgrade
+                                    {% elif rec.type == 'occupancy' %}
+                                        📊 Boost Occupancy
+                                    {% endif %}
+                                </strong>
+                                <p style="margin-top: 5px; margin-bottom: 0; font-size: 13px; color: #555;">{{ rec.message }}</p>
+                            </div>
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 10px;
+                                    background: {% if rec.priority == 'high' %}#e74c3c{% elif rec.priority == 'medium' %}#3498db{% else %}#95a5a6{% endif %};
+                                    color: white;">
+                                {% if rec.priority == 'high' %}HIGH{% elif rec.priority == 'medium' %}MEDIUM{% else %}LOW{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <!-- No Recommendations -->
+    {% if not insights and not recommendations %}
+        <div class="stat-card text-center" style="padding: 80px 20px;">
+            <i class="fas fa-magic" style="font-size: 80px; color: #ddd; margin-bottom: 20px;"></i>
+            <h4 class="text-muted">AI Analysis in Progress</h4>
+            <p class="text-muted">Our AI engine will analyze your property data and provide insights once you have bookings and reviews.</p>
+            <p class="text-muted" style="margin-top: 20px;">
+                💡 <strong>Tips to get started:</strong><br>
+                • Upload high-quality property images<br>
+                • Set competitive pricing<br>
+                • Highlight all amenities<br>
+                • Encourage customer reviews
+            </p>
+        </div>
+    {% endif %}
+    
+    <!-- AI Insights Explanation -->
+    <div class="stat-card mt-4">
+        <h6 style="color: #333; margin-bottom: 15px; font-weight: bold;">
+            <i class="fas fa-info-circle"></i> How AI Insights Work
+        </h6>
+        
+        <div class="row" style="font-size: 13px;">
+            <div class="col-md-6 mb-2">
+                <strong>🎯 Pricing Insights:</strong> Analyzes market rates and competitor pricing to suggest optimal rent
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>⭐ Amenity Recommendations:</strong> Identifies missing amenities that increase bookings and ratings
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>📊 Occupancy Prediction:</strong> Forecasts occupancy trends and suggests when to offer promotions
+            </div>
+            <div class="col-md-6 mb-2">
+                <strong>📈 Revenue Optimization:</strong> Recommends strategies to maximize your earnings potential
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

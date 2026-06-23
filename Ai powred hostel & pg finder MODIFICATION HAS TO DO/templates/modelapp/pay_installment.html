@@ -1,0 +1,482 @@
+<!-- templates/modelapp/pay_installment.html -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+
+.pay-page{
+    min-height:100vh;
+    padding:40px 0;
+    background:linear-gradient(135deg,#eef2ff,#f8fafc,#ecfeff);
+}
+
+.pay-card{
+    background:#ffffff;
+    border-radius:28px;
+    padding:30px;
+    box-shadow:0 20px 50px rgba(15,23,42,.10);
+    border:1px solid #e2e8f0;
+}
+
+.pay-title{
+    font-size:30px;
+    font-weight:900;
+    color:#0f172a;
+    margin-bottom:8px;
+}
+
+.pay-subtitle{
+    color:#64748b;
+    margin-bottom:24px;
+}
+
+.summary-box{
+    background:#f8fafc;
+    border-radius:22px;
+    padding:22px;
+    border:1px solid #e2e8f0;
+    margin-bottom:24px;
+}
+
+.summary-title{
+    font-size:20px;
+    font-weight:900;
+    color:#4f46e5;
+    margin-bottom:18px;
+}
+
+.summary-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid #e2e8f0;
+    font-size:14px;
+}
+
+.summary-row:last-child{
+    border-bottom:none;
+}
+
+.amount-row{
+    color:#4f46e5;
+    font-weight:900;
+    font-size:16px;
+}
+
+.overdue-row{
+    color:#dc2626;
+    font-weight:900;
+}
+
+.qr-box{
+    width:250px;
+    height:250px;
+    margin:auto;
+    border-radius:24px;
+    overflow:hidden;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    padding:10px;
+}
+
+.qr-box img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+.upi-title{
+    font-size:22px;
+    font-weight:900;
+    color:#0f172a;
+    margin-top:18px;
+}
+
+.upi-id{
+    margin-top:14px;
+    background:#f8fafc;
+    border:1px solid #cbd5e1;
+    border-radius:14px;
+    padding:14px;
+    font-weight:900;
+    color:#0f172a;
+}
+
+.copy-btn{
+    width:100%;
+    margin-top:14px;
+    padding:12px;
+    border:none;
+    border-radius:14px;
+    background:#eef2ff;
+    color:#4338ca;
+    font-weight:900;
+}
+
+.copy-btn:hover{
+    background:#e0e7ff;
+}
+
+.pay-btn{
+    width:100%;
+    margin-top:16px;
+    padding:14px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:white;
+    font-size:15px;
+    font-weight:900;
+}
+
+.pay-btn:hover{
+    transform:translateY(-2px);
+}
+
+.ai-box{
+    margin-top:24px;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    border-radius:24px;
+    padding:24px;
+    color:white;
+}
+
+.ai-title{
+    font-size:21px;
+    font-weight:900;
+    margin-bottom:14px;
+}
+
+.ai-message{
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:18px;
+    padding:15px;
+    line-height:1.8;
+    font-size:14px;
+    margin-bottom:18px;
+}
+
+.ai-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+}
+
+.ai-mini{
+    background:rgba(255,255,255,.10);
+    border-radius:16px;
+    padding:15px;
+    border:1px solid rgba(255,255,255,.14);
+}
+
+.ai-mini span{
+    display:block;
+    font-size:12px;
+    opacity:.8;
+    margin-bottom:5px;
+}
+
+.ai-mini strong{
+    font-size:17px;
+}
+
+.timeline{
+    margin-top:18px;
+    display:grid;
+    gap:10px;
+}
+
+.timeline-step{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:rgba(255,255,255,.08);
+    border-radius:14px;
+    padding:10px;
+    font-size:13px;
+}
+
+.timeline-dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#22c55e;
+}
+
+.voice-btn{
+    width:100%;
+    margin-top:16px;
+    border:none;
+    padding:13px;
+    border-radius:14px;
+    background:#ecfeff;
+    color:#0891b2;
+    font-weight:900;
+}
+
+@media(max-width:767px){
+
+    .pay-card{
+        padding:20px;
+    }
+
+    .ai-grid{
+        grid-template-columns:1fr;
+    }
+
+    .qr-box{
+        width:210px;
+        height:210px;
+    }
+}
+
+</style>
+
+<div class="pay-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-9">
+
+                <div class="pay-card">
+
+                    <h2 class="pay-title">
+                        💳 Pay Installment
+                    </h2>
+
+                    <p class="pay-subtitle">
+                        Complete your pending installment payment using secure UPI payment.
+                    </p>
+
+                    <div class="summary-box">
+
+                        <div class="summary-title">
+                            📄 Installment Summary
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Property</span>
+                            <span>
+                                {{ installment.booking.property.name }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Installment Number</span>
+                            <span>
+                                {{ installment.installment_number }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Due Date</span>
+                            <span>
+                                {{ installment.due_date }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row amount-row">
+                            <span>Installment Amount</span>
+                            <span>
+                                ₹{{ installment.amount }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row overdue-row">
+                            <span>Late Fee</span>
+                            <span>
+                                ₹{{ installment.late_fee }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row amount-row">
+                            <span>Total Payable</span>
+                            <span>
+                                ₹{{ total_amount }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="text-center">
+
+                        <div class="qr-box">
+
+                            <img
+                                src="{% static 'images/my_qr.png' %}"
+                                alt="QR Code"
+                            >
+
+                        </div>
+
+                        <div class="upi-title">
+                            📱 Scan & Pay with UPI
+                        </div>
+
+                        <div class="upi-id" id="upiId">
+                            {{ upi_id }}
+                        </div>
+
+                        <button
+                            type="button"
+                            class="copy-btn"
+                            onclick="copyUPI()"
+                        >
+                            📋 Copy UPI ID
+                        </button>
+
+                    </div>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="pay-btn"
+                        >
+                            ✅ Confirm Installment Payment
+                        </button>
+
+                    </form>
+
+                    <div class="ai-box">
+
+                        <div class="ai-title">
+                            🤖 AI Installment Assistant
+                        </div>
+
+                        <div class="ai-message" id="aiMessage">
+
+                            AI analyzed your installment payment activity.
+
+                            {% if installment.status == "Overdue" %}
+
+                            This installment is overdue.
+                            Pay now to avoid higher late fee and trust score reduction.
+
+                            {% else %}
+
+                            Your installment is active.
+                            Paying before due date will maintain a high payment trust score.
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="ai-grid">
+
+                            <div class="ai-mini">
+                                <span>AI Trust Score</span>
+                                <strong>91%</strong>
+                            </div>
+
+                            <div class="ai-mini">
+                                <span>Payment Risk</span>
+
+                                {% if installment.status == "Overdue" %}
+                                    <strong>High</strong>
+                                {% else %}
+                                    <strong>Low</strong>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="ai-mini">
+                                <span>Late Fee</span>
+                                <strong>
+                                    ₹{{ installment.late_fee }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <div class="timeline">
+
+                            <div class="timeline-step">
+                                <span class="timeline-dot"></span>
+                                AI reminder 7 days before due date
+                            </div>
+
+                            <div class="timeline-step">
+                                <span class="timeline-dot"></span>
+                                Warning reminder 3 days before due date
+                            </div>
+
+                            <div class="timeline-step">
+                                <span class="timeline-dot"></span>
+                                Final reminder on due date
+                            </div>
+
+                            <div class="timeline-step">
+                                <span class="timeline-dot"></span>
+                                Overdue alert after due date
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="voice-btn"
+                            onclick="speakAIMessage()"
+                        >
+                            🔊 AI Voice Assistant
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function copyUPI(){
+
+    let upi = document.getElementById("upiId").innerText.trim();
+
+    navigator.clipboard.writeText(upi).then(function(){
+
+        alert("UPI ID copied: " + upi);
+
+    });
+
+}
+
+function speakAIMessage(){
+
+    let text = document.getElementById("aiMessage").innerText;
+
+    if("speechSynthesis" in window){
+
+        let speech = new SpeechSynthesisUtterance(text);
+
+        speech.lang = "en-IN";
+
+        window.speechSynthesis.speak(speech);
+
+    }else{
+
+        alert("Voice assistant is not supported in this browser.");
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

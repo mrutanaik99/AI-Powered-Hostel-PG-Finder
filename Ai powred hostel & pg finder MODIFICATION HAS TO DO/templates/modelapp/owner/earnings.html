@@ -1,0 +1,151 @@
+{% extends "modelapp/owner/base_owner.html" %}
+{% load static %}
+
+{% block title %}Earnings - Owner Panel - StayFinder{% endblock %}
+
+{% block page_title %}Earnings Dashboard{% endblock %}
+{% block page_subtitle %}Track your monthly and total earnings{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- ================= STATS ================= -->
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                <div class="stat-label">Total Earnings</div>
+                <div class="stat-value" style="color:#27ae60;">
+                    ₹{{ total_earnings|floatformat:0 }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-label">Completed Payments</div>
+                <div class="stat-value">{{ completed_payments }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-label">Pending Payments</div>
+                <div class="stat-value" style="color:#f39c12;">
+                    ₹{{ pending_payments|floatformat:0 }}
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ FIXED -->
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-label">Avg. Monthly</div>
+
+                <div class="stat-value">
+                    ₹{{ total_earnings|floatformat:0 }}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= CHART ================= -->
+    <div class="row mb-4">
+
+        <div class="col-lg-8">
+            <div class="stat-card">
+                <h5><i class="fas fa-chart-line"></i> Monthly Revenue</h5>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="stat-card">
+
+                <div class="mb-3 p-2" style="background:#eef;">
+                    <strong>Total</strong>
+                    <p>₹{{ total_earnings|floatformat:0 }}</p>
+                </div>
+
+                <div class="mb-3 p-2" style="background:#fff3cd;">
+                    <strong>Pending</strong>
+                    <p>₹{{ pending_payments|floatformat:0 }}</p>
+                </div>
+
+                <div class="mb-3 p-2" style="background:#d4edda;">
+                    <strong>Completed</strong>
+                    <p>{{ completed_payments }}</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= TABLE ================= -->
+    {% if bookings %}
+    <div class="stat-card">
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>User</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Remaining</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+
+                    <td>{{ booking.property.name }}</td>
+
+                    <td>
+                        {{ booking.user.get_full_name|default:booking.user.username }}
+                    </td>
+
+                    <td>₹{{ booking.total_amount }}</td>
+
+                    <td style="color:green;">
+                        ₹{{ booking.amount_paid }}
+                    </td>
+
+                    <td style="color:red;">
+                        ₹{{ booking.remaining_amount }}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+const ctx = document.getElementById('revenueChart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ monthly_labels|safe }},
+        datasets: [{
+            label: 'Revenue',
+            data: {{ monthly_data|safe }}
+        }]
+    }
+});
+</script>
+
+{% endblock %}

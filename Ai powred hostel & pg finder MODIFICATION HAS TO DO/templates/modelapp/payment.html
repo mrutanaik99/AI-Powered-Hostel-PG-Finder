@@ -1,0 +1,774 @@
+<!-- templates/modelapp/payment.html -->
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.payment-page{
+    min-height:100vh;
+    padding:40px 0;
+    background:linear-gradient(135deg,#eef2ff,#f8fafc,#ecfeff);
+}
+
+.payment-card{
+    background:#fff;
+    border-radius:24px;
+    padding:25px;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);
+    border:1px solid rgba(15,23,42,.08);
+    transition:.3s ease;
+    height:100%;
+}
+
+.payment-card:hover{
+    transform:translateY(-4px);
+}
+
+.payment-title{
+    font-size:24px;
+    font-weight:900;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+.property-name{
+    font-size:22px;
+    font-weight:900;
+    color:#0f172a;
+}
+
+.property-location{
+    color:#64748b;
+    margin-bottom:20px;
+}
+
+.input-box{
+    margin-bottom:18px;
+}
+
+.input-box label{
+    display:block;
+    margin-bottom:8px;
+    font-size:14px;
+    font-weight:800;
+    color:#334155;
+}
+
+.input-box input{
+    width:100%;
+    padding:12px;
+    border-radius:14px;
+    border:1px solid #cbd5e1;
+    background:#f8fafc;
+}
+
+.summary-box{
+    background:#f8fafc;
+    border-radius:18px;
+    padding:12px 16px;
+    border:1px solid #e2e8f0;
+}
+
+.summary-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid #e2e8f0;
+    font-size:14px;
+}
+
+.summary-row:last-child{
+    border-bottom:none;
+}
+
+.total-row{
+    color:#4f46e5;
+    font-size:16px;
+    font-weight:900;
+}
+
+.remaining-row{
+    color:#dc2626;
+    font-weight:800;
+}
+
+.installment-row{
+    color:#16a34a;
+    font-weight:800;
+}
+
+.meal-row{
+    color:#7c3aed;
+    font-weight:800;
+}
+
+.drop-card{
+    margin-top:20px;
+    border-radius:24px;
+    overflow:hidden;
+}
+
+.drop-btn{
+    width:100%;
+    border:none;
+    padding:18px 22px;
+    font-size:22px;
+    font-weight:900;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    cursor:pointer;
+}
+
+.drop-icon{
+    transition:.3s ease;
+    font-size:20px;
+}
+
+.drop-btn.active .drop-icon{
+    transform:rotate(180deg);
+}
+
+.drop-content{
+    display:none;
+}
+
+.drop-content.show{
+    display:block;
+    animation:dropFade .35s ease;
+}
+
+@keyframes dropFade{
+    from{
+        opacity:0;
+        transform:translateY(-8px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.installment-box{
+    border:1px solid #c7d2fe;
+    background:linear-gradient(135deg,#eef2ff,#f5f3ff);
+}
+
+.installment-btn{
+    background:linear-gradient(135deg,#eef2ff,#f5f3ff);
+    color:#4f46e5;
+}
+
+.installment-content{
+    padding:0 24px 24px;
+    background:linear-gradient(135deg,#eef2ff,#f5f3ff);
+}
+
+.ai-payment-box{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    box-shadow:0 18px 40px rgba(15,23,42,.25);
+}
+
+.ai-btn{
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+}
+
+.ai-content{
+    padding:0 24px 24px;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+}
+
+.ai-message{
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:16px;
+    padding:14px;
+    font-size:14px;
+    line-height:1.7;
+    margin-bottom:14px;
+}
+
+.ai-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:14px;
+}
+
+.ai-mini{
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:16px;
+    padding:14px;
+}
+
+.ai-mini span{
+    display:block;
+    font-size:12px;
+    opacity:.8;
+}
+
+.ai-mini strong{
+    font-size:17px;
+}
+
+.ai-risk-bar{
+    width:100%;
+    height:10px;
+    border-radius:50px;
+    background:rgba(255,255,255,.20);
+    overflow:hidden;
+    margin-top:12px;
+}
+
+.risk-fill{
+    height:100%;
+    width:30%;
+    border-radius:50px;
+    background:linear-gradient(135deg,#22c55e,#86efac);
+}
+
+.ai-timeline{
+    margin-top:15px;
+    display:grid;
+    gap:10px;
+}
+
+.ai-step{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    background:rgba(255,255,255,.08);
+    padding:10px;
+    border-radius:14px;
+}
+
+.ai-dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#22c55e;
+}
+
+.qr-box{
+    width:260px;
+    height:260px;
+    margin:auto;
+    border-radius:22px;
+    overflow:hidden;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    padding:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.qr-box img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block;
+}
+
+.upi-text{
+    margin-top:16px;
+    font-size:18px;
+    font-weight:900;
+}
+
+.upi-id-box{
+    margin-top:14px;
+    padding:12px;
+    border-radius:14px;
+    background:#f8fafc;
+    border:1px solid #cbd5e1;
+    font-weight:900;
+    color:#0f172a;
+}
+
+.btn-copy{
+    width:100%;
+    margin-top:12px;
+    border:none;
+    padding:12px;
+    border-radius:14px;
+    background:#eef2ff;
+    color:#4338ca;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.btn-copy:hover{
+    background:#e0e7ff;
+}
+
+.btn-pay{
+    width:100%;
+    margin-top:14px;
+    border:none;
+    padding:14px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:#fff;
+    font-size:15px;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.payment-options{
+    margin-top:18px;
+}
+
+.payment-option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:.3s ease;
+    text-align:left;
+}
+
+.payment-option:hover{
+    background:#eef2ff;
+}
+
+.payment-option small{
+    color:#64748b;
+    font-weight:600;
+}
+
+.alert-soft{
+    margin-top:18px;
+    padding:12px;
+    border-radius:14px;
+    background:#eef2ff;
+    color:#4338ca;
+    font-size:13px;
+    font-weight:700;
+}
+
+@media(max-width:767px){
+    .payment-card{
+        padding:18px;
+    }
+
+    .qr-box{
+        width:210px;
+        height:210px;
+    }
+
+    .ai-grid{
+        grid-template-columns:1fr;
+    }
+
+    .drop-btn{
+        font-size:18px;
+        padding:16px 18px;
+    }
+
+    .installment-content,
+    .ai-content{
+        padding:0 18px 20px;
+    }
+}
+</style>
+
+<div class="payment-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <div class="payment-card">
+
+                            <h3 class="payment-title">📄 Booking Summary</h3>
+
+                            <div class="property-name">{{ property.name }}</div>
+                            <div class="property-location">📍 {{ property.location }}</div>
+
+                            <div class="input-box">
+                                <label>👥 Number of Persons</label>
+                                <input type="number" id="personCount" value="1" min="1" oninput="calculatePayment()">
+                            </div>
+
+                            <div class="summary-box">
+
+                                <div class="summary-row">
+                                    <span>Monthly Rent</span>
+                                    <span>₹{{ property.price }}</span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Duration</span>
+                                    <span>{{ duration }} month(s)</span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Room Rent Total</span>
+                                    <span>₹<span id="roomRentTotal">{{ room_rent_total }}</span></span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Selected Meal</span>
+                                    <span>{{ meal_plan }}</span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Meal Charges</span>
+                                    <span>₹<span id="mealCost">{{ meal_cost }}</span></span>
+                                </div>
+
+                                <div class="summary-row meal-row">
+                                    <span>Meal Cost Per Person</span>
+                                    <span>₹<span id="mealPerPersonAmount">0</span></span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Deposit</span>
+                                    <span>₹<span id="depositAmount">{{ deposit_amount }}</span></span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Installation</span>
+                                    <span>₹<span id="installationFee">{{ installation_fee }}</span></span>
+                                </div>
+
+                                <div class="summary-row">
+                                    <span>Total Persons</span>
+                                    <span id="showPersons">1</span>
+                                </div>
+
+                                <div class="summary-row meal-row">
+                                    <span>Per Person Amount</span>
+                                    <span>₹<span id="perPersonAmount">0</span></span>
+                                </div>
+
+                                <div class="summary-row total-row">
+                                    <span>Total Payable</span>
+                                    <span>₹<span id="finalTotal">{{ total }}</span></span>
+                                </div>
+
+                                <div class="summary-row remaining-row">
+                                    <span>Remaining Amount</span>
+                                    <span>₹<span id="summaryRemainingAmount">0</span></span>
+                                </div>
+
+                                <div class="summary-row installment-row">
+                                    <span>1st Installment</span>
+                                    <span>₹<span id="summaryFirstInstallment">0</span></span>
+                                </div>
+
+                                <div class="summary-row installment-row">
+                                    <span>2nd Installment</span>
+                                    <span>₹<span id="summarySecondInstallment">0</span></span>
+                                </div>
+
+                            </div>
+
+                            <div class="drop-card installment-box">
+                                <button type="button" class="drop-btn installment-btn" onclick="toggleSection('installmentContent', this)">
+                                    <span>💳 Installment Plan</span>
+                                    <span class="drop-icon">⌄</span>
+                                </button>
+
+                                <div class="drop-content installment-content" id="installmentContent">
+
+                                    <div class="summary-row">
+                                        <span>Total Payable</span>
+                                        <span>₹<span id="installmentTotal">0</span></span>
+                                    </div>
+
+                                    <div class="summary-row">
+                                        <span>Deposit Paid Now</span>
+                                        <span>₹<span id="installmentDeposit">0</span></span>
+                                    </div>
+
+                                    <div class="summary-row remaining-row">
+                                        <span>Remaining Amount</span>
+                                        <span>₹<span id="remainingAmount">0</span></span>
+                                    </div>
+
+                                    <div class="summary-row installment-row">
+                                        <span>1st Installment</span>
+                                        <span>₹<span id="firstInstallment">0</span></span>
+                                    </div>
+
+                                    <div class="summary-row installment-row">
+                                        <span>2nd Installment</span>
+                                        <span>₹<span id="secondInstallment">0</span></span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="drop-card ai-payment-box">
+                                <button type="button" class="drop-btn ai-btn" onclick="toggleSection('aiPaymentContent', this)">
+                                    <span>🤖 AI Payment Assistant</span>
+                                    <span class="drop-icon">⌄</span>
+                                </button>
+
+                                <div class="drop-content ai-content" id="aiPaymentContent">
+
+                                    <div class="ai-message" id="aiPaymentMessage">
+                                        AI is checking your payment summary...
+                                    </div>
+
+                                    <div class="ai-grid">
+                                        <div class="ai-mini">
+                                            <span>AI Trust Score</span>
+                                            <strong id="aiTrustScore">92%</strong>
+                                        </div>
+
+                                        <div class="ai-mini">
+                                            <span>Payment Risk</span>
+                                            <strong id="aiRiskText">Low</strong>
+                                        </div>
+
+                                        <div class="ai-mini">
+                                            <span>Next Reminder</span>
+                                            <strong>3 Days Before</strong>
+                                        </div>
+
+                                        <div class="ai-mini">
+                                            <span>Late Fee Alert</span>
+                                            <strong>₹100 / Day</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="ai-risk-bar">
+                                        <div class="risk-fill" id="riskFill"></div>
+                                    </div>
+
+                                    <div class="ai-timeline">
+                                        <div class="ai-step"><span class="ai-dot"></span> 7 days before: Soft payment reminder</div>
+                                        <div class="ai-step"><span class="ai-dot"></span> 3 days before: Warning reminder</div>
+                                        <div class="ai-step"><span class="ai-dot"></span> Due date: Final alert</div>
+                                        <div class="ai-step"><span class="ai-dot"></span> After due date: Overdue + late fee</div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="alert-soft">
+                                Booking will be confirmed after admin verifies payment.
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="payment-card text-center">
+
+                            <h3 class="payment-title">📱 UPI Payment</h3>
+
+                            <div class="qr-box">
+                                <img src="{% static 'images/my_qr.png' %}" alt="QR Code">
+                            </div>
+
+                            <div class="upi-text">Scan & Pay using UPI</div>
+
+                            <div class="upi-id-box" id="upiId">
+                                {{ upi_id }}
+                            </div>
+
+                            <button type="button" class="btn-copy" onclick="copyUpi()">
+                                📋 Copy UPI ID
+                            </button>
+
+                            <form method="POST">
+                                {% csrf_token %}
+
+                                <input type="hidden" name="selected_amount" id="selectedAmount" value="{{ total }}">
+
+                                <div class="payment-options">
+
+                                    <label class="payment-option">
+                                        <input type="radio" name="payment_option" value="full" checked onchange="updateSelectedAmount()">
+                                        <div>
+                                            <strong>Pay Full Amount</strong><br>
+                                            <small>Complete payment now and wait for admin approval.</small>
+                                        </div>
+                                    </label>
+
+                                    <label class="payment-option">
+                                        <input type="radio" name="payment_option" value="deposit" onchange="updateSelectedAmount()">
+                                        <div>
+                                            <strong>Pay Deposit Only</strong><br>
+                                            <small>Remaining amount will be divided into 2 installments.</small>
+                                        </div>
+                                    </label>
+
+                                    <label class="payment-option">
+                                        <input type="radio" name="payment_option" value="property" onchange="updateSelectedAmount()">
+                                        <div>
+                                            <strong>Pay at Property</strong><br>
+                                            <small>No online payment now. Admin will verify manually.</small>
+                                        </div>
+                                    </label>
+
+                                </div>
+
+                                <button type="submit" class="btn-pay">
+                                    ✅ Confirm Payment
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function cleanNumber(value){
+    if(value === null || value === undefined){
+        return 0;
+    }
+
+    value = String(value).replace(/,/g,'');
+
+    let number = parseFloat(value);
+
+    if(isNaN(number)){
+        return 0;
+    }
+
+    return number;
+}
+
+function formatIndianCurrency(amount){
+    amount = cleanNumber(amount);
+
+    return amount.toLocaleString("en-IN", {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+let baseTotal = cleanNumber("{{ total }}");
+let depositAmount = cleanNumber("{{ deposit_amount }}");
+let mealCost = cleanNumber("{{ meal_cost }}");
+
+function toggleSection(contentId, button){
+    let content = document.getElementById(contentId);
+
+    content.classList.toggle("show");
+    button.classList.toggle("active");
+}
+
+function calculatePayment(){
+    let persons = cleanNumber(document.getElementById("personCount").value);
+
+    if(persons < 1){
+        persons = 1;
+        document.getElementById("personCount").value = 1;
+    }
+
+    let total = baseTotal;
+    let perPersonAmount = total / persons;
+    let mealPerPerson = mealCost / persons;
+
+    let remainingAmount = total - depositAmount;
+
+    if(remainingAmount < 0){
+        remainingAmount = 0;
+    }
+
+    let firstInstallment = remainingAmount / 2;
+    let secondInstallment = remainingAmount - firstInstallment;
+
+    document.getElementById("showPersons").innerText = persons;
+    document.getElementById("perPersonAmount").innerText = formatIndianCurrency(perPersonAmount);
+    document.getElementById("mealPerPersonAmount").innerText = formatIndianCurrency(mealPerPerson);
+
+    document.getElementById("finalTotal").innerText = formatIndianCurrency(total);
+    document.getElementById("summaryRemainingAmount").innerText = formatIndianCurrency(remainingAmount);
+    document.getElementById("summaryFirstInstallment").innerText = formatIndianCurrency(firstInstallment);
+    document.getElementById("summarySecondInstallment").innerText = formatIndianCurrency(secondInstallment);
+
+    document.getElementById("installmentTotal").innerText = formatIndianCurrency(total);
+    document.getElementById("installmentDeposit").innerText = formatIndianCurrency(depositAmount);
+    document.getElementById("remainingAmount").innerText = formatIndianCurrency(remainingAmount);
+    document.getElementById("firstInstallment").innerText = formatIndianCurrency(firstInstallment);
+    document.getElementById("secondInstallment").innerText = formatIndianCurrency(secondInstallment);
+
+    updateAIMessage(total, depositAmount, remainingAmount, firstInstallment, secondInstallment);
+    updateSelectedAmount();
+}
+
+function updateSelectedAmount(){
+    let selected = document.querySelector('input[name="payment_option"]:checked').value;
+    let amount = baseTotal;
+
+    if(selected === "deposit"){
+        amount = depositAmount;
+    }
+
+    if(selected === "property"){
+        amount = 0;
+    }
+
+    document.getElementById("selectedAmount").value = amount;
+}
+
+function updateAIMessage(total, deposit, remaining, firstInstallment, secondInstallment){
+    let riskText = "Low";
+    let trustScore = "92%";
+    let riskWidth = "30%";
+
+    if(remaining > 10000){
+        riskText = "Medium";
+        trustScore = "78%";
+        riskWidth = "60%";
+    }
+
+    if(remaining > 20000){
+        riskText = "High";
+        trustScore = "61%";
+        riskWidth = "85%";
+    }
+
+    document.getElementById("aiRiskText").innerText = riskText;
+    document.getElementById("aiTrustScore").innerText = trustScore;
+    document.getElementById("riskFill").style.width = riskWidth;
+
+    document.getElementById("aiPaymentMessage").innerHTML =
+        "Your total booking amount is <b>₹" + formatIndianCurrency(total) + "</b>.<br>" +
+        "Deposit amount is <b>₹" + formatIndianCurrency(deposit) + "</b>.<br>" +
+        "Remaining amount is <b>₹" + formatIndianCurrency(remaining) + "</b> and it can be paid in 2 installments: " +
+        "<b>₹" + formatIndianCurrency(firstInstallment) + "</b> and <b>₹" + formatIndianCurrency(secondInstallment) + "</b>.<br>" +
+        "AI Payment Risk: <b>" + riskText + "</b>.";
+}
+
+function copyUpi(){
+    let upi = document.getElementById("upiId").innerText.trim();
+
+    navigator.clipboard.writeText(upi).then(function(){
+        alert("UPI ID copied: " + upi);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+    calculatePayment();
+});
+</script>
+
+{% endblock %}
